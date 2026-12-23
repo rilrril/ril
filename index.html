@@ -2946,7 +2946,8 @@
           battleBus.position.x = -195 + busProgress * 22;
           battleBus.position.z = Math.sin(busProgress * 0.45) * 38;
           battleBus.position.y = 54 + Math.sin(busProgress * 2.2) * 1.1;
-          player.pos.set(battleBus.position.x, battleBus.position.y + 2.2, battleBus.position.z);
+          // Keep the player beside the bus balloon; do not snap the camera into its envelope each frame.
+          player.pos.set(battleBus.position.x + 8, battleBus.position.y - 2, battleBus.position.z + 8);
           player.vel.set(0, 0, 0);
           if (battleBus.position.x > 195) {
             deployFromBattleBus();
