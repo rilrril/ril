@@ -1346,8 +1346,14 @@
       const scopeFront=new THREE.Mesh(new THREE.TorusGeometry(.105,.025,6,14),barrelMetal);scopeFront.position.z=-.25;scopeGroup.add(scopeFront);const scopeRear=scopeFront.clone();scopeRear.position.z=.25;scopeGroup.add(scopeRear);scopeGroup.position.set(0,.2,-.12);
       const muzzle=part(new THREE.CylinderGeometry(.062,.052,.22,10),barrelMetal,0,.025,-1.16);muzzle.rotation.x=Math.PI/2;
       const pump=part(new THREE.BoxGeometry(.22,.19,.42),wood,0,-.13,-.42),pickHead=part(new THREE.BoxGeometry(.86,.16,.2),barrelMetal,0,.18,-.54),pickSpike=part(new THREE.ConeGeometry(.11,.42,5),barrelMetal,.48,.18,-.54);pickSpike.rotation.z=-Math.PI/2;
-      return {rig,legL,legR,armL,armR,weaponGroup,receiver,barrel,barrel2,mag,stock,grip,foregrip,accentTrim,scopeGroup,muzzle,pump,pickHead,pickSpike};
+      return {rig,cloth,accent,skin,legL,legR,armL,armR,weaponGroup,receiver,barrel,barrel2,mag,stock,grip,foregrip,accentTrim,scopeGroup,muzzle,pump,pickHead,pickSpike};
     }
+
+    // Player avatar rig (kept separate from AI rigs so locker styles can recolor it).
+    const playerRig=buildCharacterRig(0x2563eb,0xfacc15,0xf1c27d,0);
+    const playerGroup=playerRig.rig;
+    const pGun=playerRig.weaponGroup;
+    scene.add(playerGroup);
 
     function showToast(msg) {
       const el = document.getElementById('toast');
