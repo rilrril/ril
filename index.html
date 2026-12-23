@@ -1657,7 +1657,7 @@
             const door=new THREE.Mesh(new THREE.BoxGeometry(1.5,2.5,.15),new THREE.MeshStandardMaterial({color:0x4c201b}));door.position.set(0,1.25,3.58);g.add(door);
             registerBuilding(g,p.x+(i-1)*11,p.z+(i%2)*8,440,5);
           }
-          const blossom=new THREE.Group();          const blossom=new THREE.Group();
+          const blossom=new THREE.Group();
           const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.55,.65,5,8),new THREE.MeshStandardMaterial({color:0x754c24})); trunk.position.y=2.5; blossom.add(trunk);
           const crown=new THREE.Mesh(new THREE.SphereGeometry(4,12,10),new THREE.MeshStandardMaterial({color:0xf08ab8})); crown.position.y=6.3; blossom.add(crown);
           registerBuilding(blossom,p.x+17,p.z-5,250,3.5);
