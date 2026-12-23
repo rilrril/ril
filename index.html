@@ -624,6 +624,25 @@
       .lobby-footer span:last-child { display:none; }
     }
 
+
+    #top-hud{top:14px;left:14px;right:14px;align-items:flex-start}
+    .hud-card{background:linear-gradient(135deg,rgba(18,29,43,.88),rgba(34,47,58,.78));border:1px solid rgba(226,235,239,.58);border-radius:2px;box-shadow:0 3px 12px rgba(0,0,0,.34);backdrop-filter:blur(3px);transform:none;padding:8px 12px}
+    .hud-card>*{transform:none}.stats-row{gap:13px;font-size:12px;color:#f5f5f2}.stat-val{color:#f8fafc;font-size:17px}.stat-kills{color:#fda4af;font-size:17px}.stat-mats{color:#fcd34d;font-size:17px}
+    #minimap-wrap{padding:7px;background:rgba(15,25,35,.83);border:1px solid rgba(236,242,247,.55);border-radius:2px}#minimap{width:154px;height:154px;border:1px solid rgba(255,255,255,.82);border-radius:0;box-shadow:0 3px 10px rgba(0,0,0,.5)}
+    #location-name{font-size:11px;color:#f8fafc;text-shadow:0 1px 4px #000}#storm-timer{color:#e8b7ff}
+    #compass-hud{position:fixed;z-index:14;top:14px;left:50%;transform:translateX(-50%);min-width:300px;padding:6px 16px;text-align:center;color:#f8fafc;background:linear-gradient(180deg,rgba(11,20,29,.76),rgba(11,20,29,.4));border:1px solid rgba(255,255,255,.28);border-top:0;text-shadow:0 2px 4px #000;pointer-events:none}
+    #compass-cardinal{font-size:17px;font-weight:900;margin-right:8px;color:#f8e29a}#compass-degree{font-size:12px;font-weight:800;color:#fff;margin-right:10px}.compass-track{font-size:11px;letter-spacing:2px;color:#d8e1e8;white-space:nowrap}
+    #bottom-hud{left:0;right:0;bottom:12px;transform:none;width:100%;display:block;gap:0;pointer-events:none}
+    .bars-wrap{position:absolute;left:18px;bottom:0;width:230px;padding:7px 9px;border-radius:2px;border:1px solid rgba(255,255,255,.55);background:rgba(17,29,40,.8);transform:none;box-shadow:0 3px 12px rgba(0,0,0,.38);gap:5px}
+    .bar-bg{height:13px;border-radius:1px;background:rgba(15,23,42,.9)}#shield-bar{background:linear-gradient(90deg,#1577d2,#43b7ef)}#hp-bar{background:linear-gradient(90deg,#3eaa45,#73d85a)}.bar-label{font-size:10px}
+    .slots-container{position:absolute;left:50%;bottom:0;transform:translateX(-50%);display:flex;gap:7px;align-items:flex-end}
+    .slot-group{gap:5px;padding:5px;background:rgba(11,22,34,.76);border:1px solid rgba(235,243,248,.55);border-radius:2px;transform:none}
+    .slot{width:62px;height:59px;border-radius:1px;background:linear-gradient(180deg,rgba(54,66,77,.88),rgba(17,27,38,.92));border:1px solid rgba(255,255,255,.42)}
+    .slot>*{transform:none}.slot.active{border:2px solid #f8e17a;background:linear-gradient(180deg,rgba(238,194,70,.33),rgba(124,89,28,.6));transform:translateY(-4px);box-shadow:0 0 13px rgba(248,220,120,.35)}
+    .slot-key{font-size:9px}.slot-name{font-size:10px}.slot-sub{font-size:9px}.rarity-common{border-bottom:3px solid #a8b1b7}.rarity-uncommon{border-bottom:3px solid #68bf68}.rarity-rare{border-bottom:3px solid #55b7e9}.rarity-epic{border-bottom:3px solid #a978dd}.rarity-legendary{border-bottom:3px solid #e5ad45}
+    .kf-item{border-radius:1px;background:rgba(13,24,35,.82);border-right:3px solid #df6a62}#toast{background:rgba(16,27,38,.94);border:1px solid rgba(255,255,255,.35);border-radius:2px;box-shadow:0 5px 20px rgba(0,0,0,.32)}
+    @media(max-width:900px){#minimap{width:112px;height:112px}.bars-wrap{width:185px;left:8px}.slot{width:51px;height:53px}.slot-name{font-size:9px}.slots-container{gap:4px}.slot-group{gap:3px;padding:3px}}
+    @media(max-width:620px){#compass-hud{top:118px;min-width:245px;padding:4px}.compass-track{font-size:9px;letter-spacing:1px}.bars-wrap{width:150px;left:5px}.slots-container{bottom:76px}.slot{width:43px;height:45px}.slot-group{gap:2px}.stats-row{gap:7px;font-size:10px}#minimap{width:90px;height:90px}}
   </style>
 </head>
 <body>
@@ -665,6 +684,8 @@
       <div id="storm-timer">הסערה פעילה</div>
     </div>
   </div>
+
+  <div id="compass-hud" aria-label="כיוון"><span id="compass-cardinal">N</span><span id="compass-degree">000°</span><span class="compass-track">NW　 N　 NE　 E　 SE　 S　 SW　 W</span></div>
 
   <!-- Bottom HUD -->
   <div id="bottom-hud">
@@ -780,7 +801,7 @@
         <button type="button" id="lobby-locker-tab">לוקר</button>
         <button type="button" id="lobby-challenges-tab">אתגרים</button>
       </nav>
-      <div class="lobby-account"><span>PLAYER</span><span class="vbucks">◉  1,500</span></div>
+      <div class="lobby-account"><span>ISLAND</span><span class="vbucks">CHAPTER 1</span></div>
     </header>
     <main class="lobby-content">
       <section class="lobby-panel">
@@ -1063,7 +1084,7 @@
     const canvas = document.getElementById('game-canvas');
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
     renderer.setSize(window.innerWidth, window.innerHeight);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.65));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.35));
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.outputEncoding = THREE.sRGBEncoding;
@@ -1082,7 +1103,7 @@
     const dirLight = new THREE.DirectionalLight(0xfff3d9, 1.38);
     dirLight.position.set(90, 150, 70);
     dirLight.castShadow = true;
-    dirLight.shadow.mapSize.set(2048, 2048);
+    dirLight.shadow.mapSize.set(1024, 1024);
     dirLight.shadow.camera.near = 10;
     dirLight.shadow.camera.far = 380;
     const d = 165;
@@ -1106,12 +1127,12 @@
     const grassTexture=makeSurfaceTexture('#5f9e3a','grass',10,10),sandTexture=makeSurfaceTexture('#d4ba79','sand',5,5),asphaltTexture=makeSurfaceTexture('#454b50','asphalt',3,8),concreteTexture=makeSurfaceTexture('#9a9c96','concrete',3,3),brickTexture=makeSurfaceTexture('#9a6043','brick',2,2),woodTexture=makeSurfaceTexture('#8a5a32','wood',2,2),roofTexture=makeSurfaceTexture('#713e31','roof',2,2);
     function createRadialDiskGeometry(radius,rings,segments){
       const p=[],uv=[],idx=[];for(let r=0;r<=rings;r++){const t=r/rings;for(let s=0;s<=segments;s++){const a=s/segments*Math.PI*2,w=1+.014*Math.sin(a*5+.4)+.009*Math.sin(a*11+1.1)+.006*Math.cos(a*17),rr=radius*t*w;p.push(Math.cos(a)*rr,.025+.06*Math.sin(a*4)*t,Math.sin(a)*rr);uv.push((Math.cos(a)*t+1)*2,(Math.sin(a)*t+1)*2);}}
-      for(let r=0;r<rings;r++)for(let s=0;s<segments;s++){const a=r*(segments+1)+s,b=a+segments+1;idx.push(a,b,a+1,b,b+1,a+1);}
+      for(let r=0;r<rings;r++)for(let s=0;s<segments;s++){const a=r*(segments+1)+s,b=a+segments+1;idx.push(a,a+1,b,b,a+1,b+1);}
       const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();return g;
     }
     function createRadialRingGeometry(innerRadius,outerRadius,segments){
       const p=[],uv=[],idx=[];for(let r=0;r<2;r++)for(let s=0;s<=segments;s++){const a=s/segments*Math.PI*2,w=1+.014*Math.sin(a*5+.4)+.009*Math.sin(a*11+1.1)+.006*Math.cos(a*17),rr=(r?outerRadius:innerRadius)*w;p.push(Math.cos(a)*rr,.035,Math.sin(a)*rr);uv.push(s/segments,r);}
-      for(let s=0;s<segments;s++){const a=s,b=segments+1+s;idx.push(a,b,a+1,b,b+1,a+1);}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();return g;
+      for(let s=0;s<segments;s++){const a=s,b=segments+1+s;idx.push(a,a+1,b,b,a+1,b+1);}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();return g;
     }
     function createCoastalCliffGeometry(topRadius,bottomRadius,segments){
       const p=[],uv=[],idx=[];for(let r=0;r<2;r++)for(let s=0;s<=segments;s++){const a=s/segments*Math.PI*2,w=1+.014*Math.sin(a*5+.4)+.009*Math.sin(a*11+1.1)+.006*Math.cos(a*17),rr=(r?bottomRadius:topRadius)*w;p.push(Math.cos(a)*rr,r?-5.7:0,Math.sin(a)*rr);uv.push(s/segments,r);}
@@ -1126,7 +1147,7 @@
 
     // Sandy beach ring around the island
     const beach=new THREE.Mesh(createRadialRingGeometry(ISLAND_RADIUS-15,ISLAND_RADIUS-1,144),new THREE.MeshStandardMaterial({color:0xffffff,map:sandTexture,roughness:1,side:THREE.DoubleSide}));
-    beach.rotation.x=-Math.PI/2;beach.position.y=.035;beach.receiveShadow=true;scene.add(beach);
+    beach.position.y=.035;beach.receiveShadow=true;scene.add(beach);
 
     // Roads that connect the named Season 3 points of interest (no generic central hub).
     const roadMat=new THREE.MeshStandardMaterial({color:0xffffff,map:asphaltTexture,roughness:1}),roadEdgeMat=new THREE.MeshStandardMaterial({color:0xffffff,map:concreteTexture,roughness:1}),laneMat=new THREE.MeshBasicMaterial({color:0xe9dfbd});
@@ -1561,16 +1582,30 @@
           tries++;
         } while ((Math.hypot(x+20,z+10)<29 || Math.hypot(x,z)>ISLAND_RADIUS-8) && tries<20);
         const chestGroup=new THREE.Group();
-        const baseBox=new THREE.Mesh(new THREE.BoxGeometry(1.65,.75,1.15),new THREE.MeshStandardMaterial({color:0x78350f,roughness:.7}));
-        baseBox.position.y=.375; baseBox.castShadow=true;
-        const lidGroup=new THREE.Group(); lidGroup.position.set(0,.75,-.52);
-        const lidMesh=new THREE.Mesh(new THREE.BoxGeometry(1.7,.42,1.18),new THREE.MeshStandardMaterial({color:0xfacc15,emissive:0xd97706,emissiveIntensity:.75,roughness:.35}));
-        lidMesh.position.set(0,.21,.52); lidMesh.castShadow=true;
-        const lockMesh=new THREE.Mesh(new THREE.BoxGeometry(.32,.34,.2),new THREE.MeshStandardMaterial({color:0x38bdf8,emissive:0x0284c7,emissiveIntensity:.8}));
-        lockMesh.position.set(0,.14,1.12); lidGroup.add(lidMesh,lockMesh);
-        chestGroup.add(baseBox,lidGroup); chestGroup.position.set(x,0,z); addDecoration(chestGroup);
-        chests.push({mesh:chestGroup,lid:lidGroup,pos:new THREE.Vector3(x,.58,z),opened:false,prompted:false});
+        const chestWood=new THREE.MeshStandardMaterial({color:0x7a4926,map:woodTexture,roughness:.82}),chestGold=new THREE.MeshStandardMaterial({color:0xf0bd37,metalness:.52,roughness:.32,emissive:0x8a5b10,emissiveIntensity:.18}),chestDark=new THREE.MeshStandardMaterial({color:0x2c2118,roughness:.75});
+        const baseBox=new THREE.Mesh(new THREE.BoxGeometry(1.72,.78,1.18),chestWood);baseBox.position.y=.39;baseBox.castShadow=true;baseBox.receiveShadow=true;chestGroup.add(baseBox);
+        for(const xx of [-.58,.58]){const band=new THREE.Mesh(new THREE.BoxGeometry(.17,.82,1.22),chestGold);band.position.set(xx,.4,0);chestGroup.add(band);}
+        const frontRim=new THREE.Mesh(new THREE.BoxGeometry(1.74,.13,.12),chestGold);frontRim.position.set(0,.7,.6);chestGroup.add(frontRim);
+        const lidGroup=new THREE.Group();lidGroup.position.set(0,.76,-.52);
+        const lidMesh=new THREE.Mesh(new THREE.BoxGeometry(1.75,.46,1.18),chestWood);lidMesh.position.set(0,.22,.52);lidMesh.castShadow=true;lidGroup.add(lidMesh);
+        const lidBand=new THREE.Mesh(new THREE.BoxGeometry(1.8,.12,1.22),chestGold);lidBand.position.set(0,.35,.52);lidGroup.add(lidBand);
+        const lidTop=new THREE.Mesh(new THREE.BoxGeometry(1.78,.1,1.2),chestGold);lidTop.position.set(0,.48,.52);lidGroup.add(lidTop);
+        const lockMesh=new THREE.Mesh(new THREE.BoxGeometry(.32,.38,.2),chestGold);lockMesh.position.set(0,.15,1.12);lidGroup.add(lockMesh);
+        const lockDark=new THREE.Mesh(new THREE.BoxGeometry(.12,.2,.07),chestDark);lockDark.position.set(0,.14,1.23);lidGroup.add(lockDark);
+        chestGroup.add(lidGroup);
+        const glow=new THREE.PointLight(0xffc65c,.85,9,2);glow.position.set(0,1.45,0);chestGroup.add(glow);
+        scene.add(chestGroup);mapDecorations.push(chestGroup);
+        chests.push({mesh:chestGroup,lid:lidGroup,pos:new THREE.Vector3(x,.58,z),opened:false,prompted:false,glow});
       }
+      // Street props: lamps, fences, utility poles and extra tree lines.
+      const poleMat=new THREE.MeshStandardMaterial({color:0x555d63,metalness:.5,roughness:.55}),lampMat=new THREE.MeshStandardMaterial({color:0xffe8a8,emissive:0xffc45a,emissiveIntensity:.8});
+      const addLamp=(x,z)=>{const post=new THREE.Group(),stem=new THREE.Mesh(new THREE.CylinderGeometry(.12,.18,6,8),poleMat);stem.position.y=3;post.add(stem);const arm=new THREE.Mesh(new THREE.BoxGeometry(.14,.14,1.5),poleMat);arm.position.set(.55,5.7,0);post.add(arm);const head=new THREE.Mesh(new THREE.BoxGeometry(.65,.18,.42),lampMat);head.position.set(1.15,5.58,0);post.add(head);const light=new THREE.PointLight(0xffd98c,.38,13);light.position.set(1.15,5.2,0);post.add(light);post.position.set(x,0,z);addDecoration(post);};
+      [[-45,22],[-31,22],[-45,40],[-25,40],[40,29],[55,29],[92,57],[106,57],[-82,-73],[-66,-73]].forEach(p=>addLamp(p[0],p[1]));
+      const fenceMat=new THREE.MeshStandardMaterial({color:0xd6c5a2,map:woodTexture,roughness:.9});
+      const addFence=(x,z,length,rot=0)=>{const fence=new THREE.Group();for(let i=0;i<=Math.floor(length/2);i++){const post=new THREE.Mesh(new THREE.BoxGeometry(.16,1.2,.16),fenceMat);post.position.set(i*2,.6,0);fence.add(post);}for(const y of [.35,.9]){const rail=new THREE.Mesh(new THREE.BoxGeometry(length,.12,.14),fenceMat);rail.position.set(length/2,y,0);fence.add(rail);}fence.position.set(x,0,z);fence.rotation.y=rot;addDecoration(fence);};
+      addFence(-33,-132,18,.1);addFence(-17,-132,16,.1);addFence(22,118,18,.15);addFence(40,118,18,.15);
+      for(let i=0;i<6;i++){const x=-115+i*42,z=-5+Math.sin(i*1.2)*26,mast=new THREE.Group(),stem=new THREE.Mesh(new THREE.CylinderGeometry(.12,.16,8,7),poleMat);stem.position.y=4;mast.add(stem);const cross=new THREE.Mesh(new THREE.BoxGeometry(2.8,.16,.18),poleMat);cross.position.y=7.4;mast.add(cross);for(const sx of [-1,0,1]){const ins=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,.6,6),poleMat);ins.position.set(sx*1.1,7.78,0);mast.add(ins);}mast.position.set(x,0,z);addDecoration(mast);}
+      for(let i=0;i<42;i++){const a=i/42*Math.PI*2,rad=126+(i%4)*4,x=Math.cos(a)*rad,z=Math.sin(a)*rad;if(POIS.some(p=>Math.hypot(x-p.x,z-p.z)<p.radius+10))continue;if(Math.random()>.28)tree(x,z,Math.sin(a)>0?'swamp':'pine');}
     }
 
     function spawnBots(count = 15) {
@@ -1607,27 +1642,14 @@
       }
     }
 
-    function createBuildStructure(type, pos, snapYaw, isWood = true) {
-      let mesh;
-      const woodColor = isWood ? 0xb7793e : 0x64748b;
-      const mat = new THREE.MeshStandardMaterial({ color: woodColor, roughness: 0.72, metalness: isWood ? 0.04 : 0.2, side: THREE.DoubleSide });
-      if (type === 'wall') {
-        mesh = new THREE.Mesh(new THREE.BoxGeometry(4.2,3.6,.35),mat);
-        mesh.position.set(pos.x,pos.y+1.8,pos.z); mesh.rotation.y=snapYaw;
-      } else if (type === 'ramp') {
-        mesh = new THREE.Mesh(new THREE.BoxGeometry(4.2,.3,5.2),mat);
-        mesh.position.set(pos.x,pos.y+1.75,pos.z); mesh.rotation.y=snapYaw; mesh.rotation.x=Math.PI/4.2;
-      } else if (type === 'floor') {
-        mesh = new THREE.Mesh(new THREE.BoxGeometry(4.2,.3,4.2),mat);
-        mesh.position.set(pos.x,pos.y+.15,pos.z);
-      } else if (type === 'cone' || type === 'pyramid') {
-        // Fortnite-style pyramid/roof: square footprint, four sloped faces.
-        mesh = new THREE.Mesh(new THREE.ConeGeometry(3.0,2.55,4,1),mat);
-        mesh.position.set(pos.x,pos.y+1.28,pos.z); mesh.rotation.y=snapYaw+Math.PI/4;
-      }
-      if (!mesh) return;
-      mesh.castShadow=true; mesh.receiveShadow=true; scene.add(mesh);
-      builds.push({type:type==='pyramid'?'cone':type,mesh,pos:mesh.position.clone(),yaw:snapYaw,hp:170,radius:2.3});
+    function createBuildStructure(type,pos,snapYaw,isWood=true){
+      const group=new THREE.Group(),primary=new THREE.MeshStandardMaterial({color:isWood?0xa56d3c:0x9aa3ac,map:isWood?woodTexture:concreteTexture,roughness:.88,side:THREE.DoubleSide}),frame=new THREE.MeshStandardMaterial({color:isWood?0x694323:0x59636c,map:isWood?woodTexture:concreteTexture,roughness:.9});
+      const board=(geo,mat,x,y,z,rx=0,ry=0,rz=0)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.rotation.set(rx,ry,rz);m.castShadow=true;m.receiveShadow=true;group.add(m);};
+      if(type==='wall'){for(let i=-3;i<=3;i++)board(new THREE.BoxGeometry(.54,3.45,.16),primary,i*.56,1.8,0);for(const y of [.16,1.72,3.42])board(new THREE.BoxGeometry(4.25,.2,.28),frame,0,y,.04);board(new THREE.BoxGeometry(.16,3.6,.3),frame,-2.06,1.8,.03);board(new THREE.BoxGeometry(.16,3.6,.3),frame,2.06,1.8,.03);board(new THREE.BoxGeometry(4,.13,.3),frame,0,1.8,.1,0,0,.62);board(new THREE.BoxGeometry(4,.13,.3),frame,0,1.8,.1,0,0,-.62);}
+      else if(type==='floor'){for(let i=-3;i<=3;i++)board(new THREE.BoxGeometry(.54,.13,4.15),primary,i*.57,.12,0);for(const x of [-2,0,2])board(new THREE.BoxGeometry(.18,.22,4.3),frame,x,.02,0);}
+      else if(type==='ramp'){for(let i=-3;i<=3;i++)board(new THREE.BoxGeometry(.54,.15,5.05),primary,i*.57,1.55,0,Math.PI/4.2,0);for(const x of [-2,0,2])board(new THREE.BoxGeometry(.2,.2,5.25),frame,x,.05,0,Math.PI/4.2,0);board(new THREE.BoxGeometry(4.2,.2,.24),frame,0,0,2.2);}
+      else if(type==='cone'||type==='pyramid'){const sides=[[0,-1.05,0],[1.05,0,Math.PI/2],[0,1.05,Math.PI],[-1.05,0,-Math.PI/2]];for(const p of sides){const panel=new THREE.Mesh(new THREE.BoxGeometry(2.18,.16,2.55),primary);panel.position.set(p[0],1.17,p[1]);panel.rotation.set(-.72,p[2],0);panel.castShadow=true;group.add(panel);}board(new THREE.BoxGeometry(.18,2.4,.18),frame,0,1,0);for(const x of [-1.8,1.8])for(const z of [-1.8,1.8])board(new THREE.BoxGeometry(.14,2.3,.14),frame,x,.7,z);}
+      if(!group.children.length)return;group.position.set(pos.x,pos.y,pos.z);group.rotation.y=snapYaw;scene.add(group);builds.push({type:type==='pyramid'?'cone':type,mesh:group,pos:group.position.clone(),yaw:snapYaw,hp:190,radius:2.4});
     }
 
     const RARITY_HEX = {
@@ -1813,23 +1835,13 @@
     scene.add(battleBus);
 
     // Glider canopy above player during skydive
-    const gliderGroup = new THREE.Group();
-    const gliderWing = new THREE.Mesh(
-      new THREE.BoxGeometry(4.6, 0.18, 1.4),
-      new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.35 })
-    );
-    gliderWing.position.set(0, 3.9, 0);
-    const gliderTipL = new THREE.Mesh(
-      new THREE.BoxGeometry(1.1, 0.18, 1.4),
-      new THREE.MeshStandardMaterial({ color: 0xfacc15 })
-    );
-    gliderTipL.position.set(-2.6, 4.05, 0);
-    gliderTipL.rotation.z = 0.25;
-    const gliderTipR = gliderTipL.clone();
-    gliderTipR.position.x = 2.6;
-    gliderTipR.rotation.z = -0.25;
-    gliderGroup.add(gliderWing, gliderTipL, gliderTipR);
-    gliderGroup.visible = false;
+    const gliderGroup=new THREE.Group();
+    const gliderFabric=new THREE.MeshStandardMaterial({color:0x263c59,roughness:.75,side:THREE.DoubleSide}),gliderAccent=new THREE.MeshStandardMaterial({color:0x2c9fb9,roughness:.65,metalness:.1});
+    const canopy=new THREE.Mesh(new THREE.SphereGeometry(3.05,24,12,0,Math.PI*2,0,Math.PI/2),gliderFabric);canopy.position.y=4;canopy.scale.set(1.45,.72,1.05);canopy.castShadow=true;gliderGroup.add(canopy);
+    const canopyRim=new THREE.Mesh(new THREE.TorusGeometry(3.05,.11,8,28),gliderAccent);canopyRim.position.y=3.98;canopyRim.scale.set(1.45,1,1.05);gliderGroup.add(canopyRim);
+    for(let i=0;i<8;i++){const a=i/8*Math.PI*2,rib=new THREE.Mesh(new THREE.CylinderGeometry(.035,.055,4,6),gliderAccent);rib.position.set(Math.cos(a)*1.75,2.65,Math.sin(a)*1.25);rib.rotation.z=Math.cos(a)*.46;rib.rotation.x=-Math.sin(a)*.35;gliderGroup.add(rib);}
+    const centerPole=new THREE.Mesh(new THREE.CylinderGeometry(.08,.1,2.7,8),new THREE.MeshStandardMaterial({color:0x7b8790,metalness:.65,roughness:.3}));centerPole.position.y=1.85;gliderGroup.add(centerPole);
+    for(const side of [-1,1]){const handle=new THREE.Mesh(new THREE.TorusGeometry(.42,.07,8,14),gliderAccent);handle.position.set(side*1.1,1.3,-.65);handle.rotation.x=Math.PI/2;gliderGroup.add(handle);const cable=new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,2.35,6),new THREE.MeshStandardMaterial({color:0xb9c4cc,metalness:.6}));cable.position.set(side*.95,2.85,-.32);cable.rotation.z=side*.12;gliderGroup.add(cable);}    gliderGroup.visible = false;
     playerGroup.add(gliderGroup);
 
     let onBattleBus = false;
@@ -2346,6 +2358,8 @@
         drawSeasonMap();
       }
     }
+    function updateCompass(){const dirs=['N','NE','E','SE','S','SW','W','NW'],deg=((THREE.MathUtils.radToDeg(yaw)%360)+360)%360,idx=Math.round(deg/45)%8,c=document.getElementById('compass-cardinal'),d=document.getElementById('compass-degree');if(c)c.textContent=dirs[idx];if(d)d.textContent=String(Math.round(deg)).padStart(3,'0')+'°';}
+
     function updateCurrentLocation(dt) {
       locationUpdateClock += dt;
       if(locationUpdateClock < .35) return;
@@ -2711,6 +2725,8 @@
         }
 
         for (const c of chests) {
+          if(c.glow&&!c.opened)c.glow.intensity=.62+Math.sin(now*.004+c.pos.x)*.18;
+          if(c.opened&&c.glow)c.glow.intensity=0;
           if (c.opened && c.lid && c.lid.rotation.x > -1.35) {
             c.lid.rotation.x = Math.max(-1.35, c.lid.rotation.x - dt * 5.5);
           }
@@ -2868,6 +2884,8 @@
             }
           });
 
+          if(minDist<45&&targetBot===null){const chase=targetPos.clone().sub(bot.pos);chase.y=0;chase.normalize();const strafe=new THREE.Vector3(-chase.z,0,chase.x).multiplyScalar(Math.sin(now*.0012+bot.id)*.42);bot.dir.lerp(chase.add(strafe).normalize(),difficulty==='hard'?.12:.065).normalize();}
+          bot.mesh.rotation.y=Math.atan2(-bot.dir.x,-bot.dir.z);
           bot.shootCd -= dt;
           if (minDist < 60 && bot.shootCd <= 0) {
             bot.shootCd = difficulty === 'hard' ? 0.72 : 1.2;
@@ -2899,6 +2917,7 @@
 
         drawMinimap();
         updateCurrentLocation(dt);
+        updateCompass();
       }
 
       if (!gameRunning) {
@@ -2906,6 +2925,7 @@
         playerGroup.rotation.y = Math.PI + Math.sin(now * 0.00042) * 0.12;
         playerRig.armL.rotation.x = -0.30 + Math.sin(now * 0.0013) * 0.035;
         playerRig.armR.rotation.x = -0.48 + Math.sin(now * 0.0013 + 1) * 0.035;
+        playerRig.weaponGroup.position.y=1.36+Math.sin(now*.0014)*.018;
       }
 
       const targetFov = isADS ? (player.activeSlot === 4 ? 18 : 39) : 65;
@@ -2940,8 +2960,10 @@
     });
 
     try {
+      spawnEnvironment();
       refreshBindLabels();
       drawMinimap();
+      updateCompass();
       animate(performance.now());
     } catch (err) {
       console.error('Game init error:', err);
