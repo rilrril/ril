@@ -477,6 +477,153 @@
     .lobby-footer strong { color:#facc15; }
     #controls-summary { display:none; }
     @media(max-width:760px) { .lobby-topbar{align-items:flex-start;flex-direction:column;padding:14px}.lobby-content{grid-template-columns:1fr;padding:16px;align-items:center}.lobby-side{display:none}.lobby-panel{padding:17px}.lobby-footer{font-size:10px;padding:10px 14px} }
+  
+    /* Refined Chapter 1 Season 3 fan lobby */
+    #overlay {
+      overflow: hidden;
+      display: flex;
+      align-items: stretch;
+      justify-content: space-between;
+      text-align: left;
+      padding: 0;
+      background:
+        linear-gradient(90deg, rgba(4,13,31,.94) 0%, rgba(5,19,43,.78) 30%, rgba(4,16,37,.16) 58%, rgba(3,12,28,.50) 100%),
+        linear-gradient(0deg, rgba(2,8,20,.82) 0%, transparent 34%, rgba(4,12,28,.20) 100%);
+      backdrop-filter: none;
+    }
+    #overlay::before {
+      opacity: .17;
+      background:
+        radial-gradient(circle at 68% 25%, rgba(255,255,255,.85) 0 1px, transparent 2px),
+        radial-gradient(circle at 80% 17%, rgba(255,255,255,.65) 0 1px, transparent 2px),
+        radial-gradient(circle at 59% 36%, rgba(255,255,255,.55) 0 1px, transparent 2px),
+        repeating-linear-gradient(135deg, transparent 0 90px, rgba(255,255,255,.035) 91px 93px, transparent 94px 180px);
+      background-size: 170px 170px, 230px 230px, 190px 190px, auto;
+    }
+    .lobby-topbar {
+      position:absolute; top:0; left:0; right:0; height:82px; z-index:4;
+      display:flex; align-items:center; justify-content:space-between; gap:20px;
+      padding:0 30px; background:linear-gradient(180deg,rgba(3,10,25,.88),rgba(3,10,25,.32));
+      border-bottom:1px solid rgba(255,255,255,.15);
+    }
+    .lobby-brand {
+      font-size:25px; line-height:1; font-weight:1000; font-style:italic;
+      letter-spacing:-1.2px; white-space:nowrap; color:#fff;
+      text-shadow:0 2px 0 #1d3558,0 5px 18px rgba(0,0,0,.8);
+    }
+    .lobby-brand span { color:#f8d64e; font-size:17px; margin-left:7px; letter-spacing:1.4px; }
+    .lobby-nav { display:flex; align-items:stretch; height:82px; gap:2px; }
+    .lobby-nav button {
+      position:relative; border:0; border-bottom:3px solid transparent; border-radius:0;
+      padding:0 18px; background:transparent; color:#dbe6f5; font-size:13px;
+      font-weight:900; letter-spacing:.55px; cursor:pointer; transform:none;
+      text-shadow:0 1px 4px #000; transition:background .15s,color .15s;
+    }
+    .lobby-nav button:hover { color:#fff; background:rgba(255,255,255,.09); }
+    .lobby-nav button.active { color:#fff; border-bottom-color:#f8d64e; background:linear-gradient(180deg,transparent,rgba(248,214,78,.12)); }
+    .lobby-account {
+      display:flex; align-items:center; gap:10px; color:#fff; font-size:12px; font-weight:800;
+      padding:8px 12px; background:rgba(5,14,32,.62); border:1px solid rgba(255,255,255,.24);
+      box-shadow:0 4px 18px rgba(0,0,0,.24); white-space:nowrap;
+    }
+    .lobby-account .vbucks { color:#f9e7a0; font-size:17px; }
+    .lobby-content {
+      position:relative; z-index:2; display:flex; align-items:stretch; justify-content:space-between;
+      flex:1; gap:20px; padding:105px 34px 82px; min-height:0;
+    }
+    .lobby-panel {
+      align-self:center; width:min(385px,36vw); padding:25px 24px 22px;
+      background:linear-gradient(110deg,rgba(5,16,37,.94),rgba(8,29,58,.78));
+      border:1px solid rgba(183,213,244,.28); border-left:4px solid #f4d35e;
+      box-shadow:0 18px 55px rgba(0,0,0,.44); backdrop-filter:blur(8px);
+    }
+    .lobby-kicker { color:#a8c9ec; font-size:11px; font-weight:900; letter-spacing:2.3px; }
+    #overlay h1 {
+      margin:10px 0 3px; font-size:clamp(35px,4vw,56px)!important; line-height:.94;
+      text-align:left; letter-spacing:-1.8px; background:none; -webkit-text-fill-color:#fff;
+      color:#fff; text-shadow:0 3px 0 #243b5c,0 8px 24px #000!important;
+    }
+    .lobby-season {
+      color:#f5d66a; font-size:15px; font-weight:1000; letter-spacing:2.1px;
+      margin:10px 0 16px; text-shadow:0 2px 8px #000;
+    }
+    #overlay p { max-width:none; text-align:left; color:#e3edf8; font-size:13px; line-height:1.55; margin-bottom:16px; }
+    .lobby-divider { height:1px; background:linear-gradient(90deg,rgba(255,255,255,.35),transparent); margin:15px 0; }
+    .lobby-mode {
+      display:flex; align-items:center; justify-content:space-between; gap:12px;
+      margin:13px 0 15px; padding:12px 13px;
+      background:rgba(1,8,21,.62); border:1px solid rgba(190,216,243,.24);
+      box-shadow:inset 0 1px rgba(255,255,255,.07);
+    }
+    .lobby-mode strong { display:block; color:#fff; font-size:16px; letter-spacing:.4px; }
+    .lobby-mode small { display:block; color:#a9c5e3; font-size:11px; margin-top:4px; }
+    .lobby-mode-mark { color:#f5d66a; font-size:24px; font-weight:1000; text-shadow:0 2px 8px #000; }
+    .lobby-actions { display:flex; flex-wrap:wrap; gap:9px; align-items:center; }
+    .lobby-actions .primary-btn {
+      min-width:145px; background:linear-gradient(180deg,#ffe98a,#e8b93d);
+      color:#17243a; border:1px solid #fff0b4; border-radius:2px; padding:12px 21px;
+      font-size:17px; box-shadow:0 3px 0 #8f6720,0 8px 18px rgba(0,0,0,.3);
+    }
+    .lobby-actions .primary-btn:hover { transform:skewX(-6deg) translateY(-2px); }
+    .lobby-actions .secondary-btn {
+      background:rgba(5,16,34,.88); border:1px solid rgba(220,235,250,.36);
+      border-radius:2px; padding:12px 14px; font-size:12px;
+    }
+    select.diff-select {
+      flex:1; min-width:165px; padding:12px 10px; border-radius:2px;
+      background:#10243e; border:1px solid rgba(214,231,249,.34); font-size:12px;
+    }
+    .lobby-stage {
+      align-self:stretch; flex:1; display:flex; flex-direction:column;
+      justify-content:flex-end; align-items:flex-end; min-width:0; pointer-events:none;
+    }
+    .lobby-stage-note {
+      margin:0 2vw 18px 0; padding:12px 16px; max-width:285px;
+      color:#e6f0fb; background:linear-gradient(90deg,transparent,rgba(4,13,29,.72));
+      border-right:3px solid #f4d35e; text-align:right;
+      text-shadow:0 2px 5px #000;
+    }
+    .lobby-stage-note strong { display:block; color:#f7d96b; font-size:15px; letter-spacing:1.5px; margin-bottom:4px; }
+    .lobby-stage-note span { font-size:11px; line-height:1.45; }
+    .lobby-side {
+      align-self:flex-end; max-width:230px; margin:0 0 16px 0; padding:12px 14px;
+      background:rgba(3,12,28,.68); border-right:3px solid #77b9ef;
+      box-shadow:0 8px 28px rgba(0,0,0,.25); backdrop-filter:blur(5px);
+    }
+    .lobby-side b { color:#f4d35e; display:block; font-size:13px; letter-spacing:1.2px; margin-bottom:5px; }
+    .lobby-side span { color:#d5e4f4; font-size:11px; line-height:1.5; }
+    .lobby-footer {
+      position:absolute; bottom:0; left:0; right:0; z-index:4;
+      display:flex; justify-content:space-between; align-items:center; gap:14px;
+      min-height:43px; padding:8px 26px; background:rgba(2,8,20,.84);
+      border-top:1px solid rgba(255,255,255,.14); color:#b8c8da; font-size:10px;
+    }
+    .lobby-footer strong { color:#f5d66a; letter-spacing:1px; }
+    #controls-summary { display:none; }
+    @media(max-width:900px) {
+      .lobby-topbar { padding:0 14px; height:68px; }
+      .lobby-nav { height:68px; }
+      .lobby-nav button { padding:0 9px; font-size:10px; }
+      .lobby-brand { font-size:18px; }
+      .lobby-brand span { font-size:12px; }
+      .lobby-content { padding:82px 16px 62px; }
+      .lobby-panel { width:min(390px,48vw); padding:18px; }
+      .lobby-stage-note { max-width:220px; }
+    }
+    @media(max-width:650px) {
+      .lobby-topbar { height:auto; min-height:64px; flex-wrap:wrap; padding:10px 12px; gap:8px; }
+      .lobby-nav { order:3; width:100%; height:38px; justify-content:center; }
+      .lobby-nav button { padding:0 10px; }
+      .lobby-account { font-size:10px; padding:5px 7px; }
+      .lobby-content { padding:125px 12px 58px; align-items:flex-end; }
+      .lobby-panel { width:min(100%,390px); margin:auto 0 0; padding:15px; }
+      #overlay h1 { font-size:36px!important; }
+      .lobby-stage { display:none; }
+      .lobby-side { display:none; }
+      .lobby-footer { padding:7px 10px; font-size:9px; }
+      .lobby-footer span:last-child { display:none; }
+    }
+
   </style>
 </head>
 <body>
@@ -624,38 +771,46 @@
     </div>
   </div>
 
-  <!-- Season 3 lobby / match start screen -->
+  <!-- Season 3-inspired fan lobby -->
   <div id="overlay">
     <header class="lobby-topbar">
-      <div class="lobby-brand">FORTNITE <span>SEASON 3</span></div>
+      <div class="lobby-brand">BATTLE ROYALE <span>CHAPTER 1 · S3</span></div>
       <nav class="lobby-nav" aria-label="Lobby navigation">
         <button class="active" type="button" id="lobby-play-tab">שחק</button>
         <button type="button" id="lobby-locker-tab">לוקר</button>
         <button type="button" id="lobby-challenges-tab">אתגרים</button>
       </nav>
+      <div class="lobby-account"><span>PLAYER</span><span class="vbucks">◉  1,500</span></div>
     </header>
     <main class="lobby-content">
       <section class="lobby-panel">
-        <div class="lobby-kicker">CHAPTER 1 · SEASON 3</div>
-        <h1 id="overlay-title">BATTLE ROYALE</h1>
+        <div class="lobby-kicker">CHAPTER 1  /  SEASON 3</div>
+        <h1 id="overlay-title">BATTLE<br>ROYALE</h1>
         <div class="lobby-season">THE COMET IS HERE</div>
-        <p id="overlay-desc">נוחתים באי של עונה 3: Tilted Towers, Loot Lake, Dusty Depot, Retail Row ועוד. אוספים ציוד, בונים ונלחמים עד שנשאר שחקן אחד.</p>
+        <p id="overlay-desc">האי משתנה. קפוץ מהאוטובוס, חפש ציוד, אסוף משאבים ובנה את הדרך שלך לניצחון. כל משחק מתחיל בצניחה חדשה.</p>
+        <div class="lobby-divider"></div>
         <div class="lobby-mode">
-          <div><strong>Battle Royale</strong><small>מצב יחיד · 15 יריבים ממוחשבים</small></div>
+          <div><strong>SOLO</strong><small>Battle Royale · 16 שחקנים</small></div>
           <div class="lobby-mode-mark">#1</div>
         </div>
         <div class="lobby-actions">
           <select id="difficulty" class="diff-select">
-            <option value="normal">בוטים: רמה רגילה</option>
-            <option value="hard">בוטים: רמה מאתגרת (בונים קירות!)</option>
+            <option value="normal">רמת בוטים: רגילה</option>
+            <option value="hard">רמת בוטים: מאתגרת</option>
           </select>
           <button class="primary-btn" id="start-btn">שחק עכשיו</button>
-          <button class="secondary-btn" id="open-kb-btn">הגדרת מקשים</button>
+          <button class="secondary-btn" id="open-kb-btn">מקשים</button>
         </div>
       </section>
-      <aside class="lobby-side"><b>SEASON 3 · UPDATE</b><span>האי מחכה לך. קפוץ מה-Battle Bus, חפש נשקים בדרגות נדירות, בנה מחסה והיזהר מהסערה.</span></aside>
+      <div class="lobby-stage" aria-hidden="true">
+        <div class="lobby-stage-note"><strong>SEASON 3</strong><span>הקומטה בשמיים. האי מוכן לקרב.</span></div>
+      </div>
+      <aside class="lobby-side"><b>ISLAND STATUS</b><span>19 אזורים לחקור · תיבות שלל · בנייה · הסערה מתקרבת</span></aside>
     </main>
-    <footer class="lobby-footer"><span><strong>FORTNITE • FAN-MADE</strong> — פרויקט מעריצים עצמאי</span><span>WASD לתנועה · עכבר לכיוון · Space לקפיצה</span></footer>
+    <footer class="lobby-footer">
+      <span><strong>SEASON 3 FAN PROJECT</strong> · יצירה עצמאית ולא מוצר רשמי</span>
+      <span>WASD תנועה · עכבר כיוון · Space קפיצה</span>
+    </footer>
     <div class="controls-grid" id="controls-summary"></div>
   </div>
 
@@ -2839,6 +2994,13 @@
 
         drawMinimap();
         updateCurrentLocation(dt);
+      }
+
+      if (!gameRunning) {
+        playerGroup.position.copy(player.pos);
+        playerGroup.rotation.y = Math.PI + Math.sin(now * 0.00042) * 0.12;
+        playerRig.armL.rotation.x = -0.30 + Math.sin(now * 0.0013) * 0.035;
+        playerRig.armR.rotation.x = -0.48 + Math.sin(now * 0.0013 + 1) * 0.035;
       }
 
       const targetFov = isADS ? (player.activeSlot === 4 ? 18 : 39) : 65;
