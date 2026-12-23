@@ -643,6 +643,25 @@
     .kf-item{border-radius:1px;background:rgba(13,24,35,.82);border-right:3px solid #df6a62}#toast{background:rgba(16,27,38,.94);border:1px solid rgba(255,255,255,.35);border-radius:2px;box-shadow:0 5px 20px rgba(0,0,0,.32)}
     @media(max-width:900px){#minimap{width:112px;height:112px}.bars-wrap{width:185px;left:8px}.slot{width:51px;height:53px}.slot-name{font-size:9px}.slots-container{gap:4px}.slot-group{gap:3px;padding:3px}}
     @media(max-width:620px){#compass-hud{top:118px;min-width:245px;padding:4px}.compass-track{font-size:9px;letter-spacing:1px}.bars-wrap{width:150px;left:5px}.slots-container{bottom:76px}.slot{width:43px;height:45px}.slot-group{gap:2px}.stats-row{gap:7px;font-size:10px}#minimap{width:90px;height:90px}}
+
+    .lobby-extra-panel{position:absolute;z-index:7;right:30px;top:104px;width:min(355px,36vw);max-height:calc(100% - 185px);overflow:auto;padding:16px;background:linear-gradient(145deg,rgba(8,20,38,.96),rgba(16,37,60,.93));border:1px solid rgba(214,231,249,.42);border-top:3px solid #f2cf5b;box-shadow:0 18px 48px rgba(0,0,0,.48);backdrop-filter:blur(9px);color:#f4f7fb}
+    .lobby-extra-panel.hidden,.hidden{display:none!important}
+    .lobby-extra-head{display:flex;justify-content:space-between;align-items:center;padding-bottom:10px;border-bottom:1px solid rgba(255,255,255,.18);color:#f5d66a;letter-spacing:1.4px;font-size:14px}
+    .lobby-extra-head button{background:transparent;color:#fff;border:0;font-size:25px;cursor:pointer;line-height:1}
+    .lobby-extra-copy{margin:12px 0!important;font-size:12px!important;color:#cbd8e6!important;line-height:1.5}
+    .skin-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    .skin-card{display:flex;flex-direction:column;align-items:flex-start;gap:5px;min-height:92px;padding:9px;background:rgba(4,12,25,.75);border:1px solid rgba(255,255,255,.18);color:#fff;text-align:left;cursor:pointer}
+    .skin-card.selected{border:2px solid #f4d35e;background:rgba(100,78,28,.26)}
+    .skin-card strong{font-size:10px;letter-spacing:.7px}.skin-card small{font-size:10px;color:#a9bdd1}
+    .skin-swatch{display:block;width:100%;height:31px;background:linear-gradient(110deg,var(--swatch) 0 72%,var(--accent) 72%);border:1px solid rgba(255,255,255,.25)}
+    .lobby-equipped{margin-top:12px;padding:9px;background:rgba(255,255,255,.06);font-size:10px;color:#aebfd0;letter-spacing:.7px}
+    .lobby-equipped b{color:#f8df87}
+    .challenge-row{margin:12px 0;padding:9px;background:rgba(3,11,25,.63);border:1px solid rgba(255,255,255,.13)}
+    .challenge-row-head{display:flex;justify-content:space-between;gap:10px;font-size:11px;color:#f0f4f7}
+    .challenge-row-head b{color:#f5d66a;font-variant-numeric:tabular-nums}
+    .challenge-track{height:7px;margin-top:8px;background:rgba(255,255,255,.13);overflow:hidden}
+    .challenge-fill{height:100%;background:linear-gradient(90deg,#409fd2,#7fc5e8)}
+    @media(max-width:760px){.lobby-extra-panel{right:12px;top:145px;width:min(355px,calc(100% - 24px));max-height:calc(100% - 205px)}}
   </style>
 </head>
 <body>
@@ -827,6 +846,23 @@
         <div class="lobby-stage-note"><strong>SEASON 3</strong><span>הקומטה בשמיים. האי מוכן לקרב.</span></div>
       </div>
       <aside class="lobby-side"><b>ISLAND STATUS</b><span>19 אזורים לחקור · תיבות שלל · בנייה · הסערה מתקרבת</span></aside>
+      <section id="lobby-extra-panel" class="lobby-extra-panel hidden">
+        <div class="lobby-extra-head"><strong id="lobby-extra-title">THE LOCKER</strong><button type="button" id="lobby-extra-close" aria-label="סגירה">×</button></div>
+        <div id="locker-extra-content">
+          <p class="lobby-extra-copy">בחר מראה לשחקן שלך. הבחירה נשמרת גם בפעם הבאה.</p>
+          <div class="skin-grid">
+            <button type="button" class="skin-card selected" data-skin-id="0"><span class="skin-swatch" style="--swatch:#2563eb;--accent:#facc15"></span><strong>BLUE STRIKER</strong><small>Classic</small></button>
+            <button type="button" class="skin-card" data-skin-id="1"><span class="skin-swatch" style="--swatch:#64748b;--accent:#d1d5db"></span><strong>ARCTIC SCOUT</strong><small>Cold front</small></button>
+            <button type="button" class="skin-card" data-skin-id="2"><span class="skin-swatch" style="--swatch:#374151;--accent:#ef4444"></span><strong>SHADOW OPS</strong><small>Night mission</small></button>
+            <button type="button" class="skin-card" data-skin-id="3"><span class="skin-swatch" style="--swatch:#15803d;--accent:#fbbf24"></span><strong>FIELD AGENT</strong><small>Wildlands</small></button>
+          </div>
+          <div class="lobby-equipped">OUTFIT EQUIPPED: <b id="equipped-skin-name">BLUE STRIKER</b></div>
+        </div>
+        <div id="challenges-extra-content" class="hidden">
+          <p class="lobby-extra-copy">משימות קרב לעונה 3. ההתקדמות מתעדכנת תוך כדי המשחק.</p>
+          <div id="challenge-progress-list"></div>
+        </div>
+      </section>
     </main>
     <footer class="lobby-footer">
       <span><strong>SEASON 3 FAN PROJECT</strong> · יצירה עצמאית ולא מוצר רשמי</span>
@@ -991,20 +1027,22 @@
     }
 
     document.getElementById('open-kb-btn').addEventListener('click', openKeybindModal);
-    document.getElementById('lobby-play-tab').addEventListener('click', () => {
-      document.querySelectorAll('.lobby-nav button').forEach(b => b.classList.remove('active'));
-      document.getElementById('lobby-play-tab').classList.add('active');
-    });
-    document.getElementById('lobby-locker-tab').addEventListener('click', () => {
-      document.querySelectorAll('.lobby-nav button').forEach(b => b.classList.remove('active'));
-      document.getElementById('lobby-locker-tab').classList.add('active');
-      showToast('הלוקר: בחירת דמות וקוסמטיקה תתווסף בעדכון הבא');
-    });
-    document.getElementById('lobby-challenges-tab').addEventListener('click', () => {
-      document.querySelectorAll('.lobby-nav button').forEach(b => b.classList.remove('active'));
-      document.getElementById('lobby-challenges-tab').classList.add('active');
-      showToast('אתגרי עונה 3: נחת ב-Tilted Towers, פתח תיבות והשג ניצחון');
-    });
+    function setLobbyTab(tab){
+      document.querySelectorAll('.lobby-nav button').forEach(b=>b.classList.toggle('active',b.id===`lobby-${tab}-tab`));
+      const panel=document.getElementById('lobby-extra-panel');
+      const locker=document.getElementById('locker-extra-content');
+      const challenges=document.getElementById('challenges-extra-content');
+      if(tab==='play'){panel.classList.add('hidden');return;}
+      panel.classList.remove('hidden');
+      locker.classList.toggle('hidden',tab!=='locker');
+      challenges.classList.toggle('hidden',tab!=='challenges');
+      document.getElementById('lobby-extra-title').textContent=tab==='locker'?'THE LOCKER':'SEASON 3 CHALLENGES';
+      if(tab==='challenges')renderChallenges();
+    }
+    document.getElementById('lobby-play-tab').addEventListener('click',()=>setLobbyTab('play'));
+    document.getElementById('lobby-locker-tab').addEventListener('click',()=>setLobbyTab('locker'));
+    document.getElementById('lobby-challenges-tab').addEventListener('click',()=>setLobbyTab('challenges'));
+    document.getElementById('lobby-extra-close').addEventListener('click',()=>setLobbyTab('play'));
     document.getElementById('open-map-hud').addEventListener('click', () => toggleSeasonMap());
     document.getElementById('open-kb-hud').addEventListener('click', (e) => {
       e.stopPropagation();
@@ -1259,6 +1297,14 @@
     const particles = [];
     const bots = [];
     const mapDecorations = [];
+    const LOBBY_SKINS=[
+      {name:'BLUE STRIKER',body:0x2563eb,accent:0xfacc15},
+      {name:'ARCTIC SCOUT',body:0x64748b,accent:0xd1d5db},
+      {name:'SHADOW OPS',body:0x374151,accent:0xef4444},
+      {name:'FIELD AGENT',body:0x15803d,accent:0xfbbf24}
+    ];
+    let selectedSkinId=0;
+    let challengeState={chests:0,kills:0,materials:0,visited:new Set()};
     let mapOpen = false;
     let locationUpdateClock = 0;
 
@@ -1354,6 +1400,31 @@
     const playerGroup=playerRig.rig;
     const pGun=playerRig.weaponGroup;
     scene.add(playerGroup);
+    const savedSkin=Number(storageGet('br3d_skin')||0);
+    applyLobbySkin(Number.isFinite(savedSkin)?savedSkin:0);
+    document.querySelectorAll('.skin-card').forEach(b=>b.addEventListener('click',()=>applyLobbySkin(Number(b.dataset.skinId))));
+
+    function applyLobbySkin(index){
+      selectedSkinId=Math.max(0,Math.min(LOBBY_SKINS.length-1,index|0));
+      const skin=LOBBY_SKINS[selectedSkinId];
+      if(playerRig&&playerRig.cloth)playerRig.cloth.color.setHex(skin.body);
+      if(playerRig&&playerRig.accent)playerRig.accent.color.setHex(skin.accent);
+      if(playerRig&&playerRig.accentTrim){playerRig.accentTrim.material.color.setHex(skin.accent);playerRig.accentTrim.material.emissive.setHex(skin.accent);}
+      document.querySelectorAll('.skin-card').forEach(b=>b.classList.toggle('selected',Number(b.dataset.skinId)===selectedSkinId));
+      const label=document.getElementById('equipped-skin-name');if(label)label.textContent=skin.name;
+      storageSet('br3d_skin',String(selectedSkinId));
+    }
+    function renderChallenges(){
+      const host=document.getElementById('challenge-progress-list');if(!host)return;
+      const items=[
+        {label:'פתח 5 תיבות שלל',value:challengeState.chests,target:5},
+        {label:'חסל 3 יריבים',value:challengeState.kills,target:3},
+        {label:'אסוף 500 חומרי בנייה',value:challengeState.materials,target:500},
+        {label:'בקר ב-3 אזורים שונים',value:challengeState.visited.size,target:3}
+      ];
+      host.innerHTML=items.map(item=>{const v=Math.min(item.value,item.target),pct=Math.round(v/item.target*100);return `<div class="challenge-row"><div class="challenge-row-head"><span>${item.label}</span><b>${v} / ${item.target}</b></div><div class="challenge-track"><div class="challenge-fill" style="width:${pct}%"></div></div></div>`;}).join('');
+    }
+    function refreshChallengeUI(){if(!document.getElementById('challenges-extra-content').classList.contains('hidden'))renderChallenges();}
 
     function showToast(msg) {
       const el = document.getElementById('toast');
@@ -2033,6 +2104,8 @@
           if (h.pos.distanceTo(player.pos) <= w.range) {
             h.hp -= w.damage;
             player.mats += 30;
+            challengeState.materials+=30;
+            refreshChallengeUI();
             hitSomething = true;
             spawnParticles(h.pos.clone().add(new THREE.Vector3(0, 1.5, 0)), h.isTree ? 0x15803d : 0x94a3b8, 6);
             if (h.hp <= 0) {
@@ -2233,6 +2306,8 @@
         spawnFloorLoot(bot.pos, dropSlot, dropRare);
         if (killerName === 'אתה') {
           player.kills++;
+          challengeState.kills++;
+          refreshChallengeUI();
           player.mats += 50;
           addKillFeed(`חיסלת את ${bot.name} ${isCrit ? '(HEADSHOT!)' : ''}`, true);
           showToast(`חיסלת את ${bot.name}! הפיל ${player.weapons[dropSlot].name} (${dropRare.toUpperCase()})`);
@@ -2405,7 +2480,8 @@
       let nearest=null, distance=Infinity;
       for(const poi of POIS) { const d=Math.hypot(player.pos.x-poi.x,player.pos.z-poi.z); if(d<distance){distance=d;nearest=poi;} }
       const el=document.getElementById('location-name');
-      if(el) el.textContent=distance < nearest.radius+10 ? nearest.name : 'THE ISLAND';
+      if(el)el.textContent=distance<nearest.radius+10?nearest.name:'THE ISLAND';
+      if(distance<nearest.radius+10&&!challengeState.visited.has(nearest.name)){challengeState.visited.add(nearest.name);refreshChallengeUI();}
     }
 
     // --- Input Listeners (Dynamic Keybinds + Keybind Capture) ---
@@ -2534,6 +2610,8 @@
       cancelReload();
       difficulty = document.getElementById('difficulty').value;
       clearWorldObjects();
+      challengeState={chests:0,kills:0,materials:0,visited:new Set()};
+      renderChallenges();
       spawnEnvironment();
       spawnBots(15);
 
@@ -2788,6 +2866,8 @@
             player.shield = Math.min(player.maxShield, player.shield + 40);
             player.hp = Math.min(player.maxHp, player.hp + 25);
             player.mats += 60;
+            challengeState.chests++;
+            refreshChallengeUI();
             if (Math.random() < 0.55) player.potions++;
             if (Math.random() < 0.35) player.launchPads++;
             if (Math.random() < 0.18) player.chugJugs++;
