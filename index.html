@@ -2048,6 +2048,8 @@
       if (!gameRunning || !onBattleBus) return;
       onBattleBus = false;
       isGliding = true;
+      // Aim the camera toward the island during descent instead of keeping it level with the horizon.
+      pitch = Math.max(pitch, 0.82);
       gliderGroup.visible = true;
       player.pos.set(battleBus.position.x, Math.max(24, battleBus.position.y - 2), battleBus.position.z);
       player.vel.set(-Math.sin(yaw) * 7, -4.5, -Math.cos(yaw) * 7);
