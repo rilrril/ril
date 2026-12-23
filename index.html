@@ -2808,7 +2808,9 @@
       }
 
       selectSlot(0);
-      showToast('אתה על ה-Battle Bus! לחץ B או Space לקפוץ ולגלוש אל האי');
+      showToast('אתה על ה-Battle Bus! לחץ B / Space לקפוץ, או המתן 5 שניות לקפיצה אוטומטית.');
+      // Failsafe: never leave a new match stuck on the Battle Bus if keyboard input is blocked.
+      setTimeout(()=>{if(gameRunning&&onBattleBus)deployFromBattleBus();},5000);
 
       stormRadius = ISLAND_RADIUS;
       stormMesh.scale.set(stormRadius, 1, stormRadius);
@@ -3212,11 +3214,17 @@
       );
       const desiredCamera = player.pos.clone().add(rightOffset).add(camOffset);
       camera.position.lerp(desiredCamera, isADS ? 0.28 : 0.19);
-      const lookTarget = player.pos.clone().add(rightOffset).add(new THREE.Vector3(
-        -Math.sin(yaw)*52,
-        1.72-Math.sin(pitch)*30,
-        -Math.cos(yaw)*52
-      ));
+      const lookTarget = onBattleBus
+        ? player.pos.clone().add(new THREE.Vector3(0,-42,-34))
+        : player.pos.clone().add(rightOffset).add(new THREE.Vector3(
+            -Math.sin(yaw)*52,
+            1.72-Math.sin(pitch)*30,
+            -Math.cos(yaw)*52
+          ));
+      if(onBattleBus){
+        const busCamera=player.pos.clone().add(new THREE.Vector3(0,24,48));
+        camera.position.lerp(busCamera,.12);
+      }
       camera.lookAt(lookTarget);
 
       renderer.render(scene, camera);
