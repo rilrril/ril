@@ -282,18 +282,28 @@ function updateBots(dt){for(const b of bots){if(!b.alive)continue;b.timer-=dt;co
 function updateBullets(dt){for(let i=bullets.length-1;i>=0;i--){const b=bullets[i];b.pos.addScaledVector(b.dir,110*dt);b.mesh.position.copy(b.pos);b.life-=dt;let remove=b.life<=0;if(!remove&&b.owner==='player'){for(const bot of bots){if(!bot.alive)continue;const center=bot.pos.clone().add(new THREE.Vector3(0,1.35,0));if(center.distanceTo(b.pos)<1.15){damageBot(bot,b.damage);remove=true;hitTimer=.12;break;}}}else if(!remove&&b.owner==='bot'){const center=player.pos.clone().add(new THREE.Vector3(0,1.25,0));if(center.distanceTo(b.pos)<1.25){damagePlayer(b.damage);remove=true;}}
  if(remove){scene.remove(b.mesh);bullets.splice(i,1);}}}
 function updateCamera(dt){
- // Fortnite-style gameplay camera: behind the player and slightly over the right shoulder.
- // Positive shoulder offset places the avatar a little left of screen centre.
+ // Orbit the gameplay camera around the player's shoulder, rather than only
+ // moving the look-at point. This gives mouse X/Y a true third-person orbit.
  const forward=new THREE.Vector3(Math.sin(yaw),0,-Math.cos(yaw));
  const right=new THREE.Vector3(Math.cos(yaw),0,Math.sin(yaw));
+ const viewPitch=Math.max(-.72,Math.min(.56,pitch));
+ const cosPitch=Math.cos(viewPitch);
+ const viewDir=new THREE.Vector3(
+  Math.sin(yaw)*cosPitch,
+  Math.sin(viewPitch),
+  -Math.cos(yaw)*cosPitch
+ ).normalize();
+ const pivot=player.pos.clone().add(new THREE.Vector3(0,1.52,0));
  const dist=aiming?3.35:5.05;
- const height=aiming?2.12:2.62;
  const shoulder=aiming?.62:.92;
- const desired=player.pos.clone().addScaledVector(forward,-dist).addScaledVector(right,shoulder).add(new THREE.Vector3(0,height+pitch*.35,0));
- const follow=1-Math.exp(-dt*13);
+ const desired=pivot.clone()
+  .addScaledVector(right,shoulder)
+  .addScaledVector(viewDir,-dist);
+ const follow=1-Math.exp(-dt*15);
  camera.position.lerp(desired,follow);
- const target=player.pos.clone().add(new THREE.Vector3(0,1.48,0)).addScaledVector(forward,18).add(new THREE.Vector3(0,Math.sin(pitch)*17,0));
- camera.lookAt(target);
+ // Aim through the centre of the screen in the exact direction selected by the mouse.
+ const aimPoint=camera.position.clone().addScaledVector(viewDir,100);
+ camera.lookAt(aimPoint);
  const targetFov=aiming?59:64;
  camera.fov+=(targetFov-camera.fov)*(1-Math.exp(-dt*9));
  camera.updateProjectionMatrix();
