@@ -444,7 +444,21 @@ document.addEventListener('pointerlockchange',()=>{if(document.pointerLockElemen
 $('start').addEventListener('click',startMatch);$('again').addEventListener('click',startMatch);$('resume').addEventListener('click',()=>{ $('pause').classList.add('hidden');paused=false;renderer.domElement.requestPointerLock?.();});$('back-menu').addEventListener('click',()=>{state='menu';showLobby();$('pause').classList.add('hidden');$('ui').classList.add('hidden');$('menu').classList.remove('hidden');document.exitPointerLock?.();});$('howto').addEventListener('click',()=>$('control-list').classList.toggle('hidden'));
 window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
 // Build the pre-match scene and begin
-playerRig.root.position.set(0,heightAt(0,0),0);camera.position.set(0,3.7,11.5);camera.lookAt(3.2,1.8,0);drawMinimap();animate();
+playerRig.root.position.set(0,heightAt(0,0),0);camera.position.set(0,3.7,11.5);camera.lookAt(3.2,1.8,0);drawMinimap();
+if(new URLSearchParams(location.search).get('test')==='1'){
+ window.__ISLAND83_TEST__=()=>({
+  state,
+  player:{x:player.pos.x,y:player.pos.y,z:player.pos.z,hp:player.hp,shield:player.shield},
+  bus:{x:bus.position.x,y:bus.position.y,z:bus.position.z},
+  gliderVisible:glider.visible,
+  aliveBots:bots.filter(b=>b.alive).length,
+  activeWeapon:player.active,
+  clip:player.weapons[player.active].clip,
+  ammo:player.weapons[player.active].ammo,
+  camera:{x:camera.position.x,y:camera.position.y,z:camera.position.z}
+ });
+}
+animate();
 })();
 </script>
 </body>
