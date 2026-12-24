@@ -216,7 +216,7 @@ const weaponDefs=[
  {name:'PISTOL',short:'אקדח',icon:'▪',color:0xd6dde4,damage:19,rate:.25,mag:16,ammo:96,spread:.04,reload:1.35}
 ];
 const player={pos:new THREE.Vector3(0,60,0),vy:0,grounded:false,hp:100,shield:50,kills:0,materials:100,active:0,weapons:weaponDefs.map(w=>({...w,clip:w.mag})),reload:0,shotCd:0,shieldPotions:2,alive:0};
-let bots=[],bullets=[],builds=[],state='menu',yaw=0,pitch=-.08,keys={},mouseDown=false,aiming=false,stormRadius=310,stormStart=35,matchTime=0,busTime=0,elapsed=0,mapOpen=false,paused=false,toastTimer=0,hitTimer=0,lastShot=0;
+let bots=[],bullets=[],builds=[],state='menu',yaw=0,pitch=-.12,keys={},mouseDown=false,aiming=false,stormRadius=310,stormStart=35,matchTime=0,busTime=0,elapsed=0,mapOpen=false,paused=false,toastTimer=0,hitTimer=0,lastShot=0;
 // Separate pre-match lobby: a dark starfield, golden presentation pad and a suited operator.
 const gameSceneObjects=scene.children.slice();
 const lobbyItems=[];
@@ -282,30 +282,40 @@ function updateBots(dt){for(const b of bots){if(!b.alive)continue;b.timer-=dt;co
 function updateBullets(dt){for(let i=bullets.length-1;i>=0;i--){const b=bullets[i];b.pos.addScaledVector(b.dir,110*dt);b.mesh.position.copy(b.pos);b.life-=dt;let remove=b.life<=0;if(!remove&&b.owner==='player'){for(const bot of bots){if(!bot.alive)continue;const center=bot.pos.clone().add(new THREE.Vector3(0,1.35,0));if(center.distanceTo(b.pos)<1.15){damageBot(bot,b.damage);remove=true;hitTimer=.12;break;}}}else if(!remove&&b.owner==='bot'){const center=player.pos.clone().add(new THREE.Vector3(0,1.25,0));if(center.distanceTo(b.pos)<1.25){damagePlayer(b.damage);remove=true;}}
  if(remove){scene.remove(b.mesh);bullets.splice(i,1);}}}
 function updateCamera(dt){
- // Orbit the gameplay camera around the player's shoulder, rather than only
- // moving the look-at point. This gives mouse X/Y a true third-person orbit.
+ // Gameplay camera: right-shoulder follow, with a small downward default angle.
+ // Mouse orbit controls the camera around the player; the camera never dips below terrain.
  const forward=new THREE.Vector3(Math.sin(yaw),0,-Math.cos(yaw));
  const right=new THREE.Vector3(Math.cos(yaw),0,Math.sin(yaw));
- const viewPitch=Math.max(-.72,Math.min(.56,pitch));
+ const viewPitch=Math.max(-.58,Math.min(.42,pitch));
  const cosPitch=Math.cos(viewPitch);
  const viewDir=new THREE.Vector3(
   Math.sin(yaw)*cosPitch,
   Math.sin(viewPitch),
   -Math.cos(yaw)*cosPitch
  ).normalize();
- const pivot=player.pos.clone().add(new THREE.Vector3(0,1.52,0));
- const dist=aiming?3.35:5.05;
- const shoulder=aiming?.62:.92;
+
+ // Pivot near the upper torso, as in the original over-the-shoulder gameplay view.
+ const pivot=player.pos.clone().add(new THREE.Vector3(0,1.62,0));
+ const dist=aiming?3.25:4.65;
+ const shoulder=aiming?.50:.72;
  const desired=pivot.clone()
   .addScaledVector(right,shoulder)
   .addScaledVector(viewDir,-dist);
- const follow=1-Math.exp(-dt*15);
+
+ // Basic spring-arm terrain collision: keep the camera above the ground surface.
+ const groundAtDesired=heightAt(desired.x,desired.z);
+ desired.y=Math.max(desired.y,groundAtDesired+.9);
+
+ const follow=1-Math.exp(-dt*17);
  camera.position.lerp(desired,follow);
- // Aim through the centre of the screen in the exact direction selected by the mouse.
+ const groundAtCamera=heightAt(camera.position.x,camera.position.z);
+ if(camera.position.y<groundAtCamera+.9) camera.position.y=groundAtCamera+.9;
+
+ // Preserve the camera's mouse-selected forward direction through the screen centre.
  const aimPoint=camera.position.clone().addScaledVector(viewDir,100);
  camera.lookAt(aimPoint);
- const targetFov=aiming?59:64;
- camera.fov+=(targetFov-camera.fov)*(1-Math.exp(-dt*9));
+ const targetFov=aiming?58:64;
+ camera.fov+=(targetFov-camera.fov)*(1-Math.exp(-dt*10));
  camera.updateProjectionMatrix();
 }
 function updateStorm(dt){matchTime+=dt;if(matchTime>stormStart&&stormRadius>48){stormRadius=Math.max(48,stormRadius-dt*.62);stormRing.scale.set(stormRadius,stormRadius,stormRadius);stormWall.scale.set(stormRadius,1,stormRadius);}if(Math.hypot(player.pos.x,player.pos.z)>stormRadius){damagePlayer(5*dt);if(Math.random()<dt*.7)notify('הסערה פוגעת בך! חזור למעגל.');}const left=Math.max(0,stormStart-matchTime);$('stormline').textContent=left>0?'STORM EYE SHRINKS IN: '+Math.ceil(left)+'s':'STORM EYE SHRINKING';$('alive-time').textContent=new Date(matchTime*1000).toISOString().slice(14,19);}
@@ -327,7 +337,7 @@ function animate(){requestAnimationFrame(animate);const dt=Math.min(.04,clock.ge
 // Input
 window.addEventListener('keydown',e=>{keys[e.code]=true;if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();if(e.repeat)return;if(e.code==='Escape'){if(mapOpen){mapOpen=false;$('map-screen').classList.add('hidden');}else if(state==='play'||state==='glide'||state==='bus'){if(document.pointerLockElement)document.exitPointerLock();$('pause').classList.remove('hidden');paused=true;}return;}if(e.code==='KeyM'&&state!=='menu'){mapOpen=!mapOpen;$('map-screen').classList.toggle('hidden',!mapOpen);if(mapOpen)drawMap();return;}if(e.code==='Space'&&state==='bus'){jumpBus();return;}if(e.code==='KeyE'){openNearby();return;}if(e.code==='KeyR'){reload();return;}if(e.code==='KeyF'){usePotion();return;}if(e.code==='KeyQ'){buildPiece('wall');return;}if(e.code==='KeyX'){buildPiece('floor');return;}if(e.code==='KeyC'){buildPiece('ramp');return;}if(e.code.startsWith('Digit')){setWeapon(Number(e.code.slice(5))-1);return;}});
 window.addEventListener('keyup',e=>{keys[e.code]=false;});
-window.addEventListener('mousemove',e=>{if(document.pointerLockElement===renderer.domElement&&!mapOpen&&!paused){yaw+=e.movementX*.0022;pitch=Math.max(-.58,Math.min(.52,pitch-e.movementY*.0017));}});
+window.addEventListener('mousemove',e=>{if(document.pointerLockElement===renderer.domElement&&!mapOpen&&!paused){yaw+=e.movementX*.0022;pitch=Math.max(-.58,Math.min(.52,pitch-e.movementY*.0022));}});
 renderer.domElement.addEventListener('mousedown',e=>{if(e.button===0){if(document.pointerLockElement!==renderer.domElement){renderer.domElement.requestPointerLock?.();return;}mouseDown=true;}if(e.button===2)aiming=true;});window.addEventListener('mouseup',e=>{if(e.button===0)mouseDown=false;if(e.button===2)aiming=false;});renderer.domElement.addEventListener('contextmenu',e=>e.preventDefault());
 document.addEventListener('pointerlockchange',()=>{if(document.pointerLockElement===renderer.domElement){$('pause').classList.add('hidden');paused=false;}else if((state==='play'||state==='glide'||state==='bus')&&!mapOpen){mouseDown=false;}});
 $('start').addEventListener('click',startMatch);$('again').addEventListener('click',startMatch);$('resume').addEventListener('click',()=>{ $('pause').classList.add('hidden');paused=false;renderer.domElement.requestPointerLock?.();});$('back-menu').addEventListener('click',()=>{state='menu';showLobby();$('pause').classList.add('hidden');$('ui').classList.add('hidden');$('menu').classList.remove('hidden');document.exitPointerLock?.();});$('howto').addEventListener('click',()=>$('control-list').classList.toggle('hidden'));
