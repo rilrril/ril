@@ -37,7 +37,7 @@ const path = require('node:path');
     await page.keyboard.press('Space');
     await page.evaluate(() => {
       const test = window.__ISLAND83_TEST__;
-      test.setKey('KeyS', true);
+      test.setKey('KeyW', true);
       test.advance(6);
       test.setKey('KeyS', false);
       test.advance(20);

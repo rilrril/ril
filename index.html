@@ -246,7 +246,7 @@ let bots=[],bullets=[],builds=[],state='menu',yaw=0,pitch=-.12,keys={},mouseDown
 // Separate pre-match lobby: a dark starfield, golden presentation pad and a suited operator.
 const gameSceneObjects=scene.children.slice();
 const lobbyItems=[];
-const lobbyBg=document.createElement('canvas');lobbyBg.width=1024;lobbyBg.height=640;const bgctx=lobbyBg.getContext('2d');const grad=bgctx.createLinearGradient(0,0,1024,640);grad.addColorStop(0,'#101c4b');grad.addColorStop(.5,'#0c1740');grad.addColorStop(1,'#19113e');bgctx.fillStyle=grad;bgctx.fillRect(0,0,1024,640);for(let i=0;i<260;i++){const x=rand()*1024,y=rand()*640,r=rand()*1.5+.3;bgctx.fillStyle=`rgba(220,239,255,${.2+rand()*.7})`;bgctx.beginPath();bgctx.arc(x,y,r,0,Math.PI*2);bgctx.fill();}const bgTex=new THREE.CanvasTexture(lobbyBg);const lobbyBackdrop=new THREE.Mesh(new THREE.PlaneGeometry(54,34),new THREE.MeshBasicMaterial({map:bgTex,depthWrite:false}));lobbyBackdrop.position.set(0,5,-16);scene.add(lobbyBackdrop);lobbyItems.push(lobbyBackdrop);
+const lobbyBg=document.createElement('canvas');lobbyBg.width=1024;lobbyBg.height=640;const bgctx=lobbyBg.getContext('2d');const grad=bgctx.createLinearGradient(0,0,1024,640);grad.addColorStop(0,'#101c4b');grad.addColorStop(.5,'#0c1740');grad.addColorStop(1,'#19113e');bgctx.fillStyle=grad;bgctx.fillRect(0,0,1024,640);for(let i=0;i<260;i++){const x=rand()*1024,y=rand()*640,r=rand()*1.5+.3;bgctx.fillStyle=`rgba(220,239,255,${.2+rand()*.7})`;bgctx.beginPath();bgctx.arc(x,y,r,0,Math.PI*2);bgctx.fill();}const bgTex=new THREE.CanvasTexture(lobbyBg);const lobbyBackdrop=new THREE.Mesh(new THREE.PlaneGeometry(54,34),new THREE.MeshBasicMaterial({map:bgTex,depthWrite:false}));lobbyBackdrop.position.set(0,5,-16);scene.add(lobbyBackdrop);lobbyBackdrop.visible=false;
 const pad=new THREE.Group();const padBase=new THREE.Mesh(new THREE.CylinderGeometry(3.55,3.95,.48,64),new THREE.MeshStandardMaterial({color:0x29364e,metalness:.72,roughness:.32}));padBase.position.y=.25;pad.add(padBase);const padTop=new THREE.Mesh(new THREE.CylinderGeometry(3.35,3.55,.18,64),new THREE.MeshStandardMaterial({color:0x53647d,metalness:.6,roughness:.3,emissive:0x182c52}));padTop.position.y=.57;pad.add(padTop);const ring=new THREE.Mesh(new THREE.TorusGeometry(3.6,.09,10,80),new THREE.MeshBasicMaterial({color:0xffd752}));ring.rotation.x=Math.PI/2;ring.position.y=.68;pad.add(ring);const ring2=new THREE.Mesh(new THREE.TorusGeometry(3.12,.035,8,80),new THREE.MeshBasicMaterial({color:0x53c8fa}));ring2.rotation.x=Math.PI/2;ring2.position.y=.69;pad.add(ring2);pad.position.set(7,0,0);scene.add(pad);lobbyItems.push(pad);
 const lobbyLight=new THREE.PointLight(0xffd45a,3.2,16);lobbyLight.position.set(7,2.4,0);scene.add(lobbyLight);lobbyItems.push(lobbyLight);const lobbyBlue=new THREE.PointLight(0x328dff,1.5,22);lobbyBlue.position.set(9,5,-3);scene.add(lobbyBlue);lobbyItems.push(lobbyBlue);
 const lobbyRig=makeCharacter(0x202832,0xe7ebed,'suit');lobbyRig.root.position.set(7,.48,0);lobbyRig.root.scale.setScalar(1.65);lobbyRig.root.rotation.y=Math.PI-.22;scene.add(lobbyRig.root);lobbyItems.push(lobbyRig.root);
@@ -257,7 +257,7 @@ showLobby();
 
 function addBot(i){const pt=randomIslandPoint(22),x=pt.x,z=pt.z;const rig=makeCharacter([0x9b553f,0x5e7a45,0x7a608d,0x957d4b,0x456a79][i%5],[0xd7d7d7,0xcda84d,0x84c8d9][i%3]);rig.root.position.set(x,heightAt(x,z),z);scene.add(rig.root);return{id:i,name:['Ranger','Drift','Scout','Rook','Nomad','Ace','Viper','Maverick','Tracker','Ghost','Hawk','Blaze'][i%12],pos:new THREE.Vector3(x,heightAt(x,z),z),rig,hp:100,shield:Math.random()>.55?35:0,alive:true,dir:new THREE.Vector3(1,0,0),timer:rand()*2,shoot:1+rand()*2,gait:rand()*6,weapon:rand()<.5?0:2};}
 function startMatch(){
- showGameWorld();paused=false;mapOpen=false;player.hp=100;player.shield=50;player.kills=0;player.materials=100;player.active=0;player.reload=0;player.shieldPotions=2;player.pos.set(-270,59,-145);player.vy=0;player.grounded=false;player.weapons=weaponDefs.map(w=>({...w,clip:w.mag}));
+ showGameWorld();paused=false;mapOpen=false;yaw=Math.PI/2-.30;pitch=-.12;bus.rotation.y=-Math.PI/2;player.hp=100;player.shield=50;player.kills=0;player.materials=100;player.active=0;player.reload=0;player.shieldPotions=2;player.pos.set(-270,59,-145);player.vy=0;player.grounded=false;player.weapons=weaponDefs.map(w=>({...w,clip:w.mag}));
  bullets.forEach(b=>scene.remove(b.mesh));bullets=[];builds.forEach(b=>scene.remove(b.mesh));builds=[];for(let i=colliders.length-1;i>=0;i--)if(colliders[i].build)colliders.splice(i,1);bots.forEach(b=>scene.remove(b.rig.root));bots=[];for(let i=0;i<12;i++)bots.push(addBot(i));
  chests.forEach(c=>c.opened=false);loose.forEach(l=>scene.remove(l.mesh));loose.length=0;
  state='bus';busTime=0;matchTime=0;stormRadius=310;stormStart=35;elapsed=0;bus.position.set(-270,59,-145);playerRig.root.visible=true;glider.visible=false;playerRig.root.position.copy(player.pos);$('menu').classList.add('hidden');$('result').classList.add('hidden');$('pause').classList.add('hidden');$('ui').classList.remove('hidden');$('map-screen').classList.add('hidden');mapOpen=false;updateHUD();notify('אוטובוס הקרב יצא לדרך — לחץ SPACE כדי לקפוץ!');
@@ -398,8 +398,9 @@ function updateCamera(dt){
  const cosPitch=Math.cos(viewPitch);
  const viewDir=new THREE.Vector3(Math.sin(yaw)*cosPitch,Math.sin(viewPitch),-Math.cos(yaw)*cosPitch).normalize();
  const pivot=player.pos.clone().add(new THREE.Vector3(0,1.62,0));
- const dist=aiming?3.25:4.65;
- const shoulder=aiming?.50:.72;
+ const busView=state==='bus';
+ const dist=busView?12:(aiming?3.25:4.65);
+ const shoulder=busView?1.6:(aiming?.50:.72);
  const desired=pivot.clone().addScaledVector(right,shoulder).addScaledVector(viewDir,-dist);
  // Shorten the camera boom before it enters a building wall.
  const wallHit=segmentBuildingHit(pivot,desired,.28);
