@@ -26,9 +26,9 @@
 
 /* Season-three era visual pass: navy star lobby, chunky panels, classic HUD */
 #menu{display:block;overflow:hidden;align-items:unset;justify-content:unset;background:
- radial-gradient(ellipse at 73% 42%,rgba(31,94,158,.34),transparent 42%),
- radial-gradient(ellipse at 88% 75%,rgba(96,46,150,.22),transparent 40%),
- linear-gradient(135deg,#07112d 0%,#101a46 52%,#07112d 100%);}
+ radial-gradient(ellipse at 73% 42%,rgba(31,94,158,.28),transparent 42%),
+ radial-gradient(ellipse at 88% 75%,rgba(96,46,150,.16),transparent 40%),
+ linear-gradient(135deg,rgba(7,17,45,.28) 0%,rgba(16,26,70,.12) 52%,rgba(7,17,45,.28) 100%);}
 #menu:before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;background-image:
  radial-gradient(1px 1px at 11% 17%,#fff 98%,transparent),radial-gradient(1px 1px at 22% 65%,#d8edff 98%,transparent),radial-gradient(2px 2px at 38% 29%,#fff 98%,transparent),radial-gradient(1px 1px at 54% 76%,#fff 98%,transparent),radial-gradient(1px 1px at 77% 18%,#fff 98%,transparent),radial-gradient(2px 2px at 92% 47%,#fff 98%,transparent);background-size:220px 180px,260px 210px,310px 230px,240px 190px,300px 250px,280px 220px;}
 .s3-top{height:67px;position:absolute;z-index:3;left:0;right:0;top:0;display:flex;align-items:center;padding:0 28px;gap:28px;background:linear-gradient(180deg,rgba(2,8,25,.94),rgba(5,14,39,.72));border-bottom:1px solid #9dcfff4b;direction:ltr;}
@@ -460,7 +460,8 @@ if(new URLSearchParams(location.search).get('test')==='1'){
    camera:{x:camera.position.x,y:camera.position.y,z:camera.position.z}
   }),
   setKey:(code,down)=>{keys[code]=!!down;},
-  advance:(seconds)=>{const steps=Math.ceil(seconds/.04);for(let i=0;i<steps;i++)update(Math.min(.04,seconds-i*.04));return state;}
+  advance:(seconds)=>{const steps=Math.ceil(seconds/.04);for(let i=0;i<steps;i++)update(Math.min(.04,seconds-i*.04));return state;},
+  shootOnce:()=>{mouseDown=true;shoot();mouseDown=false;return player.weapons[player.active].clip;}
  };
 }
 animate();

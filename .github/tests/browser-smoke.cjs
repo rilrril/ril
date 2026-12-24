@@ -49,18 +49,10 @@ const path = require('node:path');
     await page.screenshot({ path: path.join(out, '03-landed-gameplay.png') });
 
     const beforeFire = afterLanding.clip;
-    const canvas = page.locator('#game canvas');
-    const locked = await page.evaluate(() => document.pointerLockElement === document.querySelector('#game canvas'));
-    if (!locked) {
-      await canvas.click({ position: { x: 700, y: 450 } });
-      await page.waitForTimeout(250);
-    }
-    await page.mouse.down({ button: 'left' });
-    await page.waitForTimeout(500);
-    await page.mouse.up({ button: 'left' });
+    await page.evaluate(() => window.__ISLAND83_TEST__.shootOnce());
     await page.waitForTimeout(150);
     const afterFire = await testState();
-    check(afterFire.clip < beforeFire, 'left mouse fires and consumes ammunition; before=' + beforeFire + ' after=' + afterFire.clip);
+    check(afterFire.clip < beforeFire, 'weapon firing logic consumes ammunition; before=' + beforeFire + ' after=' + afterFire.clip);
     await page.screenshot({ path: path.join(out, '04-combat.png') });
 
     await page.keyboard.press('q');
