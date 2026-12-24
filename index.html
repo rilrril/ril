@@ -47,14 +47,29 @@
 #map-canvas{border-radius:0;max-width:78vw;max-height:74vh}
 @media(max-width:760px){.s3-top{padding:0 10px;gap:8px;height:55px}.s3-brand{font-size:17px}.s3-nav button{min-width:50px;font-size:8px;padding:0 5px}.s3-panel{left:10px;top:70px;bottom:36px;width:min(360px,70vw);padding-bottom:8px}.s3-avatar-caption{display:none}.s3-footer{font-size:8px;padding:0 8px}.s3-account{display:none}#stats{top:232px;right:8px}.stat{min-width:74px}#minimap-wrap{right:5px;top:60px;transform:scale(.78);transform-origin:top right}}
 
+
+/* Layout closer to the Chapter 1 Season 3 gameplay HUD */
+#slots{left:auto;right:18px;transform:none;bottom:14px;gap:4px}
+#materials{right:18px;bottom:82px}
+#stats{top:252px;right:18px;display:flex;flex-direction:row;gap:3px;width:180px}
+.stat{min-width:0;flex:1;padding:4px 3px}
+.stat small{font-size:8px}
+.stat b{font-size:15px}
+@media(max-width:760px){
+ #slots{right:8px;bottom:8px;gap:2px}
+ .slot{width:52px;height:50px}
+ #materials{right:8px;bottom:64px}
+ #stats{right:8px;top:202px;width:135px}
+ .stat b{font-size:12px}
+}
 </style>
 </head>
 <body>
 <div id="game"></div>
 <div id="ui" class="hidden">
  <div id="brand">ISLAND '83 <span style="color:var(--gold)">· SEASON 3</span></div>
- <div id="compass">N&nbsp;&nbsp; NE&nbsp;&nbsp; E&nbsp;&nbsp; SE&nbsp;&nbsp; S&nbsp;&nbsp; SW&nbsp;&nbsp; W&nbsp;&nbsp; NW</div>
- <div id="stats"><div class="stat"><small>PLAYERS</small><b id="remaining">13</b></div><div class="stat"><small>ELIMINATIONS</small><b id="kills">0</b></div><div class="stat"><small>ALIVE</small><b id="alive-time">00:00</b></div></div>
+ <div id="compass">N 000°</div>
+ <div id="stats"><div class="stat"><small>PLAYERS</small><b id="remaining">13</b></div><div class="stat"><small>ELIMINATIONS</small><b id="kills">0</b></div><div class="stat"><small>TIME</small><b id="alive-time">00:00</b></div></div>
  <div id="minimap-wrap"><canvas id="minimap" width="220" height="220"></canvas><div id="stormline">STORM: 00:30</div></div>
  <div id="feed"></div><div id="crosshair"></div><div id="hit">✣</div><div id="toast"></div><div id="prompt"></div>
  <div id="bottom"><div id="bars"><div class="bar"><div class="fill shield" id="shield-fill"></div><span id="shield-label">SHIELD 50</span></div><div class="bar"><div class="fill health" id="health-fill"></div><span id="health-label">HEALTH 100</span></div></div><div id="slots"></div><div id="materials">🪵 100 &nbsp; 🧱 0 &nbsp; 🔩 0</div></div>
@@ -209,11 +224,11 @@ const chests=[],loose=[];
 function makeChest(x,z){if(!insideIsland(x,z))return;const y=heightAt(x,z);const g=new THREE.Group();box(2.5,1.3,1.55,mats.chest,0,.75,0,g);box(2.62,.48,1.7,mats.gold,0,1.55,0,g);box(.35,.7,.15,mats.metal,0,1.18,-.82,g);const glow=new THREE.PointLight(0xffc84d,1.1,12);glow.position.y=2.4;g.add(glow);g.position.set(x,y,z);scene.add(g);chests.push({x,y,z,mesh:g,opened:false});}
 for(const p of pois){for(let i=0;i<(p.type==='city'?4:2);i++){const a=rand()*Math.PI*2,r=5+rand()*24;makeChest(p.x+Math.cos(a)*r,p.z+Math.sin(a)*r);}}
 const weaponDefs=[
- {name:'ASSAULT RIFLE',short:'רובה סער',icon:'▰',color:0x65b8f1,damage:24,rate:.12,mag:30,ammo:150,spread:.035,reload:1.6},
- {name:'PUMP SHOTGUN',short:'שוטגן',icon:'▥',color:0xf5b54b,damage:13,rate:.8,mag:5,ammo:30,pellets:8,spread:.13,reload:2.1},
- {name:'BURST SMG',short:'תת־מקלע',icon:'▰',color:0x65d18a,damage:15,rate:.075,mag:30,ammo:150,spread:.065,reload:1.45},
- {name:'BOLT SNIPER',short:'צלף',icon:'╱',color:0xb98cf4,damage:82,rate:1.25,mag:1,ammo:20,spread:.005,reload:2.2},
- {name:'PISTOL',short:'אקדח',icon:'▪',color:0xd6dde4,damage:19,rate:.25,mag:16,ammo:96,spread:.04,reload:1.35}
+ {name:'ASSAULT RIFLE',type:'ar',short:'רובה סער',icon:'▰',color:0x65b8f1,damage:24,rate:.12,mag:30,ammo:150,spread:.035,reload:1.6},
+ {name:'PUMP SHOTGUN',type:'shotgun',short:'שוטגן',icon:'▥',color:0xf5b54b,damage:13,rate:.8,mag:5,ammo:30,pellets:8,spread:.13,reload:2.1},
+ {name:'TACTICAL SMG',type:'smg',short:'תת־מקלע טקטי',icon:'▰',color:0x65d18a,damage:15,rate:.075,mag:30,ammo:150,spread:.065,reload:1.45},
+ {name:'BOLT-ACTION SNIPER',type:'sniper',short:'רובה צלפים',icon:'╱',color:0xb98cf4,damage:82,rate:1.25,mag:1,ammo:20,spread:.005,reload:2.2},
+ {name:'HAND CANNON',type:'handcannon',short:'הנד קנון',icon:'◈',color:0xd6dde4,damage:62,rate:.48,mag:7,ammo:42,spread:.022,reload:1.65}
 ];
 const player={pos:new THREE.Vector3(0,60,0),vy:0,grounded:false,hp:100,shield:50,kills:0,materials:100,active:0,weapons:weaponDefs.map(w=>({...w,clip:w.mag})),reload:0,shotCd:0,shieldPotions:2,alive:0};
 let bots=[],bullets=[],builds=[],state='menu',yaw=0,pitch=-.12,keys={},mouseDown=false,aiming=false,stormRadius=310,stormStart=35,matchTime=0,busTime=0,elapsed=0,mapOpen=false,paused=false,toastTimer=0,hitTimer=0,lastShot=0;
@@ -268,6 +283,13 @@ function drawMinimap(){const c=$('minimap'),ctx=c.getContext('2d'),s=c.width;ctx
  ctx.fillStyle='#3d91b6';ctx.beginPath();ctx.ellipse(-5*scale,-75*scale,29*scale,24*scale,-.2,0,Math.PI*2);ctx.fill();ctx.fillStyle='#345d3d';ctx.beginPath();ctx.ellipse(175*scale,-155*scale,47*scale,42*scale,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#527b4c';ctx.beginPath();ctx.ellipse(220*scale,205*scale,40*scale,43*scale,0,0,Math.PI*2);ctx.fill();
  ctx.strokeStyle='#b6c2a1';ctx.lineWidth=1.5;for(const p of [[[-230,-245],[-180,-180],[-112,-75],[-82,30],[-60,145],[-60,260]],[[0,-205],[0,-130],[-5,-75],[35,15],[45,135],[70,222]],[[175,-155],[120,-80],[66,-65],[35,15],[122,55],[230,-30]],[[-155,120],[-60,145],[45,135],[70,222],[15,276]]]){ctx.beginPath();p.forEach((v,i)=>i?ctx.lineTo(v[0]*scale,v[1]*scale):ctx.moveTo(v[0]*scale,v[1]*scale));ctx.stroke();}
  const stormScale=scale;ctx.strokeStyle='#b77af2';ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,0,stormRadius*stormScale,0,Math.PI*2);ctx.stroke();for(const p of pois){const x=p.x*scale,z=p.z*scale;ctx.fillStyle='#fff';ctx.fillRect(x-1.7,z-1.7,3.4,3.4);}ctx.fillStyle='#ffe55a';ctx.beginPath();ctx.arc(player.pos.x*scale,player.pos.z*scale,4,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(player.pos.x*scale,player.pos.z*scale);ctx.lineTo(player.pos.x*scale+Math.sin(yaw)*9,player.pos.z*scale-Math.cos(yaw)*9);ctx.stroke();ctx.restore();}
+function updateCompass(){
+ const heading=((yaw*180/Math.PI)%360+360)%360;
+ const degrees=Math.round(heading)%360;
+ const labels=['N','NE','E','SE','S','SW','W','NW'];
+ const direction=labels[Math.round(degrees/45)%8];
+ $('compass').textContent=direction+'  '+String(degrees).padStart(3,'0')+'°';
+}
 function drawMap(){const c=$('map-canvas'),ctx=c.getContext('2d'),s=c.width;ctx.clearRect(0,0,s,s);ctx.fillStyle='#287ea1';ctx.fillRect(0,0,s,s);const scale=s/660;ctx.save();ctx.translate(s/2,s/2);ctx.beginPath();ISLAND_POLY.forEach((p,i)=>i?ctx.lineTo(p[0]*scale,p[1]*scale):ctx.moveTo(p[0]*scale,p[1]*scale));ctx.closePath();ctx.fillStyle='#689f5f';ctx.fill();ctx.strokeStyle='#d9d29c';ctx.lineWidth=5;ctx.stroke();
  // Forest, marshland and lake regions, with gentle terrain texture.
  ctx.fillStyle='#315c3a';ctx.beginPath();ctx.ellipse(175*scale,-155*scale,52*scale,45*scale,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#436f4c';ctx.beginPath();ctx.ellipse(220*scale,205*scale,48*scale,45*scale,.15,0,Math.PI*2);ctx.fill();ctx.fillStyle='#398cb0';ctx.beginPath();ctx.ellipse(-5*scale,-75*scale,38*scale,30*scale,-.2,0,Math.PI*2);ctx.fill();ctx.fillStyle='#77b7bf';ctx.beginPath();ctx.ellipse(-5*scale,-75*scale,12*scale,10*scale,0,0,Math.PI*2);ctx.fill();
@@ -314,9 +336,10 @@ function updateCamera(dt){
  // Preserve the camera's mouse-selected forward direction through the screen centre.
  const aimPoint=camera.position.clone().addScaledVector(viewDir,100);
  camera.lookAt(aimPoint);
- const targetFov=aiming?58:64;
+ const targetFov=aiming?(player.weapons[player.active].type==='sniper'?36:58):64;
  camera.fov+=(targetFov-camera.fov)*(1-Math.exp(-dt*10));
  camera.updateProjectionMatrix();
+ updateCompass();
 }
 function updateStorm(dt){matchTime+=dt;if(matchTime>stormStart&&stormRadius>48){stormRadius=Math.max(48,stormRadius-dt*.62);stormRing.scale.set(stormRadius,stormRadius,stormRadius);stormWall.scale.set(stormRadius,1,stormRadius);}if(Math.hypot(player.pos.x,player.pos.z)>stormRadius){damagePlayer(5*dt);if(Math.random()<dt*.7)notify('הסערה פוגעת בך! חזור למעגל.');}const left=Math.max(0,stormStart-matchTime);$('stormline').textContent=left>0?'STORM EYE SHRINKS IN: '+Math.ceil(left)+'s':'STORM EYE SHRINKING';$('alive-time').textContent=new Date(matchTime*1000).toISOString().slice(14,19);}
 function update(dt){elapsed+=dt;clouds.forEach((c,i)=>{c.position.x+=dt*(1.3+i%4*.22);if(c.position.x>360)c.position.x=-360;});comet.rotation.y+=dt*.04;comet.position.y=125+Math.sin(elapsed*.22)*2;bus.rotation.z=Math.sin(elapsed*.5)*.01;
