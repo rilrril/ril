@@ -15,7 +15,7 @@ const path = require('node:path');
   page.on('pageerror', e => pageErrors.push(e.stack || e.message));
   page.on('console', msg => { if (msg.type() === 'error') consoleErrors.push(msg.text()); });
   const check = (condition, message) => { if (!condition) throw new Error(message); console.log('PASS: ' + message); };
-  const testState = () => page.evaluate(() => window.__ISLAND83_TEST__?.() ?? null);
+  const testState = () => page.evaluate(() => window.__ISLAND83_TEST__?.snapshot() ?? null);
   try {
     await page.goto('file://' + path.resolve('index.html') + '?test=1', { waitUntil: 'load' });
     await page.waitForTimeout(1500);
@@ -35,10 +35,14 @@ const path = require('node:path');
     await page.screenshot({ path: path.join(out, '02-battle-bus.png') });
 
     await page.keyboard.press('Space');
-    await page.keyboard.down('s');
-    await page.waitForTimeout(5000);
-    await page.keyboard.up('s');
-    await page.waitForTimeout(13500);
+    await page.evaluate(() => {
+      const test = window.__ISLAND83_TEST__;
+      test.setKey('KeyS', true);
+      test.advance(6);
+      test.setKey('KeyS', false);
+      test.advance(20);
+    });
+    await page.waitForTimeout(500);
     const afterLanding = await testState();
     check(afterLanding?.state === 'play', 'glider descent reaches playable ground state; state=' + JSON.stringify(afterLanding));
     check(afterLanding?.gliderVisible === false, 'glider hides after landing');
