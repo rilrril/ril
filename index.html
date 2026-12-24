@@ -332,7 +332,7 @@ function surfaceHeightAt(x,z,currentY){
  let support=heightAt(x,z);
  for(const b of builds){
   if(b.type==='floor'){
-   if(Math.abs(x-b.x)<=2.05&&Math.abs(z-b.z)<=2.05){const top=b.y+.30;if(currentY>=top-.35)support=Math.max(support,top);}
+   if(Math.abs(x-b.x)<=2.05&&Math.abs(z-b.z)<=2.05){const top=b.y+.30;if(currentY>=top-.15)support=Math.max(support,top);}
   }else if(b.type==='ramp'){
    const dx=x-b.x,dz=z-b.z,c=Math.cos(b.yaw),s=Math.sin(b.yaw),localX=c*dx-s*dz,localZ=s*dx+c*dz;
    if(Math.abs(localX)<=2.05&&localZ>=-2.05&&localZ<=2.05){const top=b.y+1.05+.14*Math.cos(.45)+Math.sin(.45)*(localZ+.5);if(currentY>=top-.35)support=Math.max(support,top);}
