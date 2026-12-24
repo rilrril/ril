@@ -226,7 +226,7 @@ const lobbyLight=new THREE.PointLight(0xffd45a,3.2,16);lobbyLight.position.set(7
 const lobbyRig=makeCharacter(0x202832,0xe7ebed,'suit');lobbyRig.root.position.set(7,.48,0);lobbyRig.root.scale.setScalar(1.65);lobbyRig.root.rotation.y=Math.PI-.22;scene.add(lobbyRig.root);lobbyItems.push(lobbyRig.root);
 const lobbyAmbient=new THREE.HemisphereLight(0xa6d8ff,0x17213e,1.25);scene.add(lobbyAmbient);lobbyItems.push(lobbyAmbient);const lobbyKey=new THREE.DirectionalLight(0xf5e6c1,2.3);lobbyKey.position.set(3,9,7);scene.add(lobbyKey);lobbyItems.push(lobbyKey);
 function showLobby(){camera.fov=58;camera.updateProjectionMatrix();gameSceneObjects.forEach(o=>o.visible=false);bots.forEach(b=>b.rig.root.visible=false);bullets.forEach(b=>b.mesh.visible=false);builds.forEach(b=>b.mesh.visible=false);loose.forEach(l=>l.mesh.visible=false);lobbyItems.forEach(o=>o.visible=true);scene.background=new THREE.Color(0x10163a);scene.fog=null;camera.position.set(0,3.7,11.5);camera.lookAt(3.2,1.8,0);}
-function showGameWorld(){camera.fov=68;camera.updateProjectionMatrix();lobbyItems.forEach(o=>o.visible=false);gameSceneObjects.forEach(o=>o.visible=true);scene.background=new THREE.Color(0x8bc9e9);scene.fog=new THREE.FogExp2(0x9bcfe9,.00075);}
+function showGameWorld(){camera.fov=64;camera.updateProjectionMatrix();lobbyItems.forEach(o=>o.visible=false);gameSceneObjects.forEach(o=>o.visible=true);scene.background=new THREE.Color(0x8bc9e9);scene.fog=new THREE.FogExp2(0x9bcfe9,.00075);}
 showLobby();
 
 function addBot(i){const pt=randomIslandPoint(22),x=pt.x,z=pt.z;const rig=makeCharacter([0x9b553f,0x5e7a45,0x7a608d,0x957d4b,0x456a79][i%5],[0xd7d7d7,0xcda84d,0x84c8d9][i%3]);rig.root.position.set(x,heightAt(x,z),z);scene.add(rig.root);return{id:i,name:['Ranger','Drift','Scout','Rook','Nomad','Ace','Viper','Maverick','Tracker','Ghost','Hawk','Blaze'][i%12],pos:new THREE.Vector3(x,heightAt(x,z),z),rig,hp:100,shield:Math.random()>.55?35:0,alive:true,dir:new THREE.Vector3(1,0,0),timer:rand()*2,shoot:1+rand()*2,gait:rand()*6,weapon:rand()<.5?0:2};}
@@ -250,7 +250,8 @@ function usePotion(){if(state!=='play'||player.shieldPotions<=0||player.shield>=
 function reload(){const w=player.weapons[player.active];if(player.reload>0||w.clip>=w.mag||w.ammo<=0)return;player.reload=w.reload;notify('טוען...');}
 function finishReload(){const w=player.weapons[player.active],need=w.mag-w.clip,n=Math.min(need,w.ammo);w.clip+=n;w.ammo-=n;player.reload=0;updateHUD();}
 function shoot(){if(state!=='play'||player.reload>0)return;const w=player.weapons[player.active];if(player.shotCd>0)return;if(w.clip<=0){reload();return;}w.clip--;player.shotCd=w.rate;
- const f=new THREE.Vector3(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),-Math.cos(yaw)*Math.cos(pitch));const origin=player.pos.clone().add(new THREE.Vector3(0,1.55,0));const count=w.pellets||1;
+ // Shoot toward the centre of the actual over-the-shoulder camera view, like Fortnite.
+ const viewDir=new THREE.Vector3();camera.getWorldDirection(viewDir);const origin=player.pos.clone().add(new THREE.Vector3(0,1.55,0));const aimPoint=camera.position.clone().addScaledVector(viewDir,260);const f=aimPoint.sub(origin).normalize();const count=w.pellets||1;
  for(let i=0;i<count;i++){const d=f.clone();d.x+=(rand()-.5)*w.spread;d.y+=(rand()-.5)*w.spread;d.z+=(rand()-.5)*w.spread;d.normalize();const mesh=new THREE.Mesh(new THREE.SphereGeometry(.12,6,5),new THREE.MeshBasicMaterial({color:w.color}));mesh.position.copy(origin).addScaledVector(d,1.2);scene.add(mesh);bullets.push({mesh,pos:mesh.position.clone(),dir:d,owner:'player',damage:w.damage,life:1.65});}
  if(w.ammo>=0&&w.clip===0)notify('מחסנית ריקה — לחץ R לטעינה');updateHUD();if(w.type==='sniper')camera.fov=52;
 }
@@ -280,7 +281,23 @@ function updateBots(dt){for(const b of bots){if(!b.alive)continue;b.timer-=dt;co
  }}
 function updateBullets(dt){for(let i=bullets.length-1;i>=0;i--){const b=bullets[i];b.pos.addScaledVector(b.dir,110*dt);b.mesh.position.copy(b.pos);b.life-=dt;let remove=b.life<=0;if(!remove&&b.owner==='player'){for(const bot of bots){if(!bot.alive)continue;const center=bot.pos.clone().add(new THREE.Vector3(0,1.35,0));if(center.distanceTo(b.pos)<1.15){damageBot(bot,b.damage);remove=true;hitTimer=.12;break;}}}else if(!remove&&b.owner==='bot'){const center=player.pos.clone().add(new THREE.Vector3(0,1.25,0));if(center.distanceTo(b.pos)<1.25){damagePlayer(b.damage);remove=true;}}
  if(remove){scene.remove(b.mesh);bullets.splice(i,1);}}}
-function updateCamera(dt){let dist=aiming?3.5:6.7;let height=aiming?2.2:3.4;const offset=new THREE.Vector3(Math.sin(yaw)*dist,height+pitch*2,Math.cos(yaw)*dist);const desired=player.pos.clone().add(offset);camera.position.lerp(desired,1-Math.pow(.001,dt));const target=player.pos.clone().add(new THREE.Vector3(0,1.55,0)).add(new THREE.Vector3(Math.sin(yaw)*18,Math.sin(pitch)*18,-Math.cos(yaw)*18));camera.lookAt(target);const targetFov=aiming?56:68;camera.fov+=(targetFov-camera.fov)*.14;camera.updateProjectionMatrix();}
+function updateCamera(dt){
+ // Fortnite-style gameplay camera: behind the player and slightly over the right shoulder.
+ // Positive shoulder offset places the avatar a little left of screen centre.
+ const forward=new THREE.Vector3(Math.sin(yaw),0,-Math.cos(yaw));
+ const right=new THREE.Vector3(Math.cos(yaw),0,Math.sin(yaw));
+ const dist=aiming?3.35:5.05;
+ const height=aiming?2.12:2.62;
+ const shoulder=aiming?.62:.92;
+ const desired=player.pos.clone().addScaledVector(forward,-dist).addScaledVector(right,shoulder).add(new THREE.Vector3(0,height+pitch*.35,0));
+ const follow=1-Math.exp(-dt*13);
+ camera.position.lerp(desired,follow);
+ const target=player.pos.clone().add(new THREE.Vector3(0,1.48,0)).addScaledVector(forward,18).add(new THREE.Vector3(0,Math.sin(pitch)*17,0));
+ camera.lookAt(target);
+ const targetFov=aiming?59:64;
+ camera.fov+=(targetFov-camera.fov)*(1-Math.exp(-dt*9));
+ camera.updateProjectionMatrix();
+}
 function updateStorm(dt){matchTime+=dt;if(matchTime>stormStart&&stormRadius>48){stormRadius=Math.max(48,stormRadius-dt*.62);stormRing.scale.set(stormRadius,stormRadius,stormRadius);stormWall.scale.set(stormRadius,1,stormRadius);}if(Math.hypot(player.pos.x,player.pos.z)>stormRadius){damagePlayer(5*dt);if(Math.random()<dt*.7)notify('הסערה פוגעת בך! חזור למעגל.');}const left=Math.max(0,stormStart-matchTime);$('stormline').textContent=left>0?'STORM EYE SHRINKS IN: '+Math.ceil(left)+'s':'STORM EYE SHRINKING';$('alive-time').textContent=new Date(matchTime*1000).toISOString().slice(14,19);}
 function update(dt){elapsed+=dt;clouds.forEach((c,i)=>{c.position.x+=dt*(1.3+i%4*.22);if(c.position.x>360)c.position.x=-360;});comet.rotation.y+=dt*.04;comet.position.y=125+Math.sin(elapsed*.22)*2;bus.rotation.z=Math.sin(elapsed*.5)*.01;
  if(toastTimer>0){toastTimer-=dt;if(toastTimer<=0)$('toast').style.opacity=0;}if(hitTimer>0){hitTimer-=dt;$('hit').style.opacity=hitTimer>0?1:0;}
@@ -300,7 +317,7 @@ function animate(){requestAnimationFrame(animate);const dt=Math.min(.04,clock.ge
 // Input
 window.addEventListener('keydown',e=>{keys[e.code]=true;if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();if(e.repeat)return;if(e.code==='Escape'){if(mapOpen){mapOpen=false;$('map-screen').classList.add('hidden');}else if(state==='play'||state==='glide'||state==='bus'){if(document.pointerLockElement)document.exitPointerLock();$('pause').classList.remove('hidden');paused=true;}return;}if(e.code==='KeyM'&&state!=='menu'){mapOpen=!mapOpen;$('map-screen').classList.toggle('hidden',!mapOpen);if(mapOpen)drawMap();return;}if(e.code==='Space'&&state==='bus'){jumpBus();return;}if(e.code==='KeyE'){openNearby();return;}if(e.code==='KeyR'){reload();return;}if(e.code==='KeyF'){usePotion();return;}if(e.code==='KeyQ'){buildPiece('wall');return;}if(e.code==='KeyX'){buildPiece('floor');return;}if(e.code==='KeyC'){buildPiece('ramp');return;}if(e.code.startsWith('Digit')){setWeapon(Number(e.code.slice(5))-1);return;}});
 window.addEventListener('keyup',e=>{keys[e.code]=false;});
-window.addEventListener('mousemove',e=>{if(document.pointerLockElement===renderer.domElement&&!mapOpen&&!paused){yaw-=e.movementX*.0024;pitch=Math.max(-.5,Math.min(.55,pitch-e.movementY*.0018));}});
+window.addEventListener('mousemove',e=>{if(document.pointerLockElement===renderer.domElement&&!mapOpen&&!paused){yaw-=e.movementX*.0022;pitch=Math.max(-.58,Math.min(.52,pitch-e.movementY*.0017));}});
 renderer.domElement.addEventListener('mousedown',e=>{if(e.button===0){if(document.pointerLockElement!==renderer.domElement){renderer.domElement.requestPointerLock?.();return;}mouseDown=true;}if(e.button===2)aiming=true;});window.addEventListener('mouseup',e=>{if(e.button===0)mouseDown=false;if(e.button===2)aiming=false;});renderer.domElement.addEventListener('contextmenu',e=>e.preventDefault());
 document.addEventListener('pointerlockchange',()=>{if(document.pointerLockElement===renderer.domElement){$('pause').classList.add('hidden');paused=false;}else if((state==='play'||state==='glide'||state==='bus')&&!mapOpen){mouseDown=false;}});
 $('start').addEventListener('click',startMatch);$('again').addEventListener('click',startMatch);$('resume').addEventListener('click',()=>{ $('pause').classList.add('hidden');paused=false;renderer.domElement.requestPointerLock?.();});$('back-menu').addEventListener('click',()=>{state='menu';showLobby();$('pause').classList.add('hidden');$('ui').classList.add('hidden');$('menu').classList.remove('hidden');document.exitPointerLock?.();});$('howto').addEventListener('click',()=>$('control-list').classList.toggle('hidden'));
